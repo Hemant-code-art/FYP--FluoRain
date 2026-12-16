@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --fluo-ink: #183748;
+  --fluo-muted: #5d6e75;
+  --fluo-blue: #4f8290;
+  --fluo-blue-dark: #315967;
+  --fluo-blue-soft: #e6f0f1;
+  --fluo-mint: #86afa2;
+  --fluo-surface: #ffffff;
+  --fluo-canvas: #f6f9f8;
+  --fluo-line: #d8e3e1;
+  --fluo-warm: #f4efe7;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: var(--fluo-ink);
+    background: var(--fluo-canvas);
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 3px solid rgba(79, 130, 144, 0.45);
+    outline-offset: 3px;
+  }
+  input, textarea, select {
+    accent-color: var(--fluo-blue);
+  }
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--fluo-canvas); }
+::-webkit-scrollbar-thumb { background: #c3d3d2; border: 2px solid var(--fluo-canvas); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #9cb9b7; }
+
+.bg-gradient-fluorain { background: linear-gradient(135deg, #f6f9f8 0%, #fff 58%, #edf4f3 100%); }
+.bg-gradient-hero { background: #f3f8f7; }
+.bg-babyblue-mesh { background: #f3f8f7; }
+
+/* Common brand values used by the existing screens */
+[class~="bg-[#F0F8FF]"] { background-color: #f4f8f7 !important; }
+[class~="bg-[#EAF4FC]"] { background-color: #edf4f3 !important; }
+[class~="bg-[#E0F2FE]"] { background-color: #e6f0f1 !important; }
+[class~="text-[#0F2942]"] { color: var(--fluo-ink) !important; }
+[class~="border-sky-200"] { border-color: #d5e1df; }
+.rounded-3xl { border-radius: 1.2rem; }
+.rounded-2xl { border-radius: 1rem; }
+.shadow-2xl, .shadow-xl { box-shadow: 0 16px 38px -26px rgba(24, 55, 72, 0.32); }
+main h2 { letter-spacing: -0.025em; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border-color: #cbd9d7;
+  border-radius: 0.7rem;
+  color: var(--fluo-ink);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--fluo-blue);
+  box-shadow: 0 0 0 3px rgba(79, 130, 144, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
