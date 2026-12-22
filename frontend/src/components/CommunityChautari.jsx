@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { 
   MessageSquare, 
@@ -14,7 +15,8 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 export default function CommunityChautari() {
-  const { posts, createPost, reactToPost, addComment, reportPost } = useApp();
+  const { t: translate } = useLanguage();
+  const { posts, postsError, createPost, reactToPost, addComment, reportPost } = useApp();
   const { user, isAnonymous, activeInitials } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -25,6 +27,8 @@ export default function CommunityChautari() {
   const [postContent, setPostContent] = useState('');
   const [postCategory, setPostCategory] = useState('Academic Stress');
   const [postAnonymously, setPostAnonymously] = useState(true);
+  const [savingPost, setSavingPost] = useState(false);
+  const [replyPending, setReplyPending] = useState({});
 
   // Active expanded comments
   const [expandedComments, setExpandedComments] = useState({});
@@ -43,11 +47,11 @@ export default function CommunityChautari() {
     ? posts 
     : posts.filter(p => p.category === selectedCategory);
 
-  const handleCreatePost = (e) => {
+  const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (!postTitle.trim() || !postContent.trim()) return;
-
-    createPost({
+    if (!postTitle.trim() || !postContent.trim() || savingPost) return;
+    setSavingPost(true);
+    const saved = await createPost({
       title: postTitle.trim(),
       content: postContent.trim(),
       category: postCategory,
@@ -55,6 +59,8 @@ export default function CommunityChautari() {
       authorAlias: postAnonymously ? user.anonymousAlias : user.fullName,
       initials: postAnonymously ? (user.anonymousAlias ? user.anonymousAlias.substring(0, 2).toUpperCase() : 'AN') : user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
     });
+    setSavingPost(false);
+    if (!saved) return;
 
     setPostTitle('');
     setPostContent('');
@@ -68,35 +74,38 @@ export default function CommunityChautari() {
     }));
   };
 
-  const handleAddComment = (postId) => {
+  const handleAddComment = async (postId) => {
     const text = (commentInputs[postId] || '').trim();
-    if (!text) return;
-
-    addComment(postId, {
+    if (!text || replyPending[postId]) return;
+    setReplyPending((previous) => ({ ...previous, [postId]: true }));
+    const saved = await addComment(postId, {
       text,
       authorAlias: isAnonymous ? user.anonymousAlias : user.fullName,
       isAnonymous,
       initials: activeInitials
     });
+    setReplyPending((previous) => ({ ...previous, [postId]: false }));
+    if (!saved) return;
 
     setCommentInputs(prev => ({
       ...prev,
-      [postId]: ''
+      [postId]: prev[postId]?.trim() === text ? '' : prev[postId]
     }));
   };
 
   return (
-    <section id="community" className="py-16 sm:py-24 bg-white border-b border-sky-100">
+    <section id="community" className="fluo-community py-16 sm:py-24 bg-white border-b border-sky-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {postsError && <p role="alert" className="mb-5 text-sm text-rose-700">{postsError}</p>}
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0F2942] tracking-tight mb-3">
-              Chautari
+              {translate("Chautari")}
             </h2>
             <p className="text-base sm:text-lg text-slate-600 font-medium">
-              Shared experience and safer discussion. Share what you're holding inside without fear of judgment.
+              {translate("Shared experience and safer discussion. Share what you're holding inside without fear of judgment.")}
             </p>
           </div>
 
@@ -105,7 +114,7 @@ export default function CommunityChautari() {
             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm shadow-md shadow-sky-300/30 transition-all hover:scale-[1.02] active:scale-[0.98] self-start md:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>Share Your Experience</span>
+            <span>{translate("Share Your Experience")}</span>
           </button>
         </div>
 
@@ -122,7 +131,7 @@ export default function CommunityChautari() {
                   : 'bg-sky-50/70 text-sky-800 hover:bg-sky-100 border border-sky-200/60'
               }`}
             >
-              {cat}
+              {translate(cat)}
             </button>
           ))}
         </div>
@@ -151,11 +160,11 @@ export default function CommunityChautari() {
                         {post.isAnonymous ? (
                           <span className="text-[10px] font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" />
-                            Anonymous
+                            {translate("Anonymous")}
                           </span>
                         ) : (
                           <span className="text-[10px] font-semibold text-sky-800 bg-sky-100/70 px-2.5 py-0.5 rounded-full border border-sky-200">
-                            Public Member
+                            {translate("Public Member")}
                           </span>
                         )}
                       </div>
@@ -164,7 +173,7 @@ export default function CommunityChautari() {
                   </div>
 
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-100">
-                    {post.category}
+                    {translate(post.category)}
                   </span>
                 </div>
 
@@ -188,11 +197,11 @@ export default function CommunityChautari() {
                           ? 'bg-sky-100 border-sky-300 text-sky-800 font-bold'
                           : 'bg-white border-sky-200 text-slate-600 hover:bg-sky-50'
                       }`}
-                      title="Send empathy"
+                      title={translate("Send empathy")}
                     >
                       <Heart className="w-3.5 h-3.5 text-sky-500 fill-sky-400" />
                       <span>{post.reactions?.care || 0}</span>
-                      <span className="hidden sm:inline">You're not alone</span>
+                      <span className="hidden sm:inline">{translate("You're not alone")}</span>
                     </button>
 
                     <button
@@ -202,11 +211,11 @@ export default function CommunityChautari() {
                           ? 'bg-sky-100 border-sky-300 text-sky-800 font-bold'
                           : 'bg-white border-sky-200 text-slate-600 hover:bg-sky-50'
                       }`}
-                      title="Send support"
+                      title={translate("Send support")}
                     >
                       <Users className="w-3.5 h-3.5 text-sky-500" />
                       <span>{post.reactions?.hugs || 0}</span>
-                      <span className="hidden sm:inline">Support</span>
+                      <span className="hidden sm:inline">{translate("Support")}</span>
                     </button>
 
                     <button
@@ -216,7 +225,7 @@ export default function CommunityChautari() {
                           ? 'bg-sky-100 border-sky-300 text-sky-800 font-bold'
                           : 'bg-white border-sky-200 text-slate-600 hover:bg-sky-50'
                       }`}
-                      title="Insightful discussion"
+                      title={translate("Insightful discussion")}
                     >
                       <Lightbulb className="w-3.5 h-3.5 text-sky-500" />
                       <span>{post.reactions?.insightful || 0}</span>
@@ -230,13 +239,13 @@ export default function CommunityChautari() {
                       className="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold px-2 py-1 rounded"
                     >
                       <MessageSquare className="w-4 h-4 text-sky-500" />
-                      <span>{post.commentsCount || 0} Responses</span>
+                      <span>{post.commentsCount || 0}{' '}{translate("Responses")}</span>
                     </button>
 
                     <button
                       onClick={() => reportPost(post.id)}
                       className="text-slate-400 hover:text-sky-600 p-1.5 rounded"
-                      title="Report harmful content"
+                      title={translate("Report harmful content")}
                     >
                       <Flag className="w-3.5 h-3.5" />
                     </button>
@@ -266,7 +275,7 @@ export default function CommunityChautari() {
                       </div>
                     ) : (
                       <p className="text-xs text-sky-700/70 italic text-center py-2">
-                        No replies yet. Be the first to leave a word of encouragement.
+                        {translate("No replies yet. Be the first to leave a word of encouragement.")}
                       </p>
                     )}
 
@@ -311,14 +320,14 @@ export default function CommunityChautari() {
               
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-xl font-bold text-[#0F2942]">Share with the Chautari</h3>
-                  <p className="text-xs text-slate-500">Your voice is safe and valued here.</p>
+                  <h3 className="text-xl font-bold text-[#0F2942]">{translate("Share with the Chautari")}</h3>
+                  <p className="text-xs text-slate-500">{translate("Your voice is safe and valued here.")}</p>
                 </div>
                 <button
                   onClick={() => setShowCreateModal(false)}
                   className="text-slate-400 hover:text-slate-600 p-1.5 text-sm"
                 >
-                  Close
+                  {translate("Close")}
                 </button>
               </div>
 
@@ -326,24 +335,24 @@ export default function CommunityChautari() {
                 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Select Topic Category
+                    {translate("Select Topic Category")}
                   </label>
                   <select
                     value={postCategory}
                     onChange={(e) => setPostCategory(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm bg-[#F0F8FF]/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400/40"
                   >
-                    <option value="Academic Stress">Academic Stress (IOE / TU / Board Exams)</option>
-                    <option value="Career & Life Decisions">Career & Life Decisions (Abroad / Jobs)</option>
-                    <option value="Family & Expectations">Family & Expectations</option>
-                    <option value="Overcoming Stigma">Overcoming Stigma (First Time Therapy)</option>
-                    <option value="Relationships">Relationships & Social Connection</option>
+                    <option value="Academic Stress">{translate("Academic Stress (IOE / TU / Board Exams)")}</option>
+                    <option value="Career & Life Decisions">{translate("Career & Life Decisions (Abroad / Jobs)")}</option>
+                    <option value="Family & Expectations">{translate("Family & Expectations")}</option>
+                    <option value="Overcoming Stigma">{translate("Overcoming Stigma (First Time Therapy)")}</option>
+                    <option value="Relationships">{translate("Relationships & Social Connection")}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Headline / Summary of how you feel
+                    {translate("Headline / Summary of how you feel")}
                   </label>
                   <input
                     type="text"
@@ -357,14 +366,14 @@ export default function CommunityChautari() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Your Thoughts
+                    {translate("Your Thoughts")}
                   </label>
                   <textarea
                     rows={4}
                     required
                     value={postContent}
                     onChange={(e) => setPostContent(e.target.value)}
-                    placeholder="Express openly what you are holding. You do not need to use perfect words."
+                    placeholder={translate("Express openly what you are holding. You do not need to use perfect words.")}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/40"
                   />
                 </div>
@@ -400,13 +409,14 @@ export default function CommunityChautari() {
                     onClick={() => setShowCreateModal(false)}
                     className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-800"
                   >
-                    Cancel
+                    {translate("Cancel")}
                   </button>
                   <button
                     type="submit"
+                    disabled={savingPost}
                     className="px-6 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl shadow-md shadow-sky-300/30 transition"
                   >
-                  Publish to Chautari
+                  {translate("Publish to Chautari")}
                   </button>
                 </div>
 

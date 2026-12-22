@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { 
   Calendar, 
@@ -21,12 +22,15 @@ import { DEFAULT_CONSULTANT } from '../data/mockDatabase';
 import DoctorProfileEditor from './DoctorProfileEditor';
 
 export default function ConsultantDashboard() {
+  const { t: translate } = useLanguage();
   const { currentUser } = useAuth();
   const { 
     appointments, 
     openVideoRoom, 
     completeAppointment, 
     clinicalNotes, 
+    clinicalNotesLoading,
+    clinicalNotesError,
     addClinicalNote,
     consultantSlots, 
     toggleConsultantSlot,
@@ -37,7 +41,7 @@ export default function ConsultantDashboard() {
   const [activeConsultant, setActiveConsultant] = useState(() => {
     if (currentUser && currentUser.role === 'doctor') {
       return {
-        id: currentUser.id || 'th_01',
+        id: currentUser.id || currentUser._id,
         name: currentUser.fullName,
         title: currentUser.title || 'Senior Clinical Psychologist',
         license: currentUser.license || 'NMC Reg. #38421',
@@ -56,34 +60,38 @@ export default function ConsultantDashboard() {
   const [noteSummary, setNoteSummary] = useState('');
   const [noteHomework, setNoteHomework] = useState('');
   const [noteFollowUp, setNoteFollowUp] = useState('In 7 days');
+  const [savingNote, setSavingNote] = useState(false);
+  const [noteSourceId, setNoteSourceId] = useState(() => crypto.randomUUID());
 
-  // Filter appointments for this consultant (fall back to shared clinic appointments if custom doctor has none yet)
-  const matchedAppointments = appointments.filter(a => 
-    a.therapistId === activeConsultant.id ||
-    (activeConsultant.name.split(' ')[1] && a.therapistName.includes(activeConsultant.name.split(' ')[1]))
-  );
-  const consultantAppointments = matchedAppointments.length > 0 ? matchedAppointments : appointments;
+  // Clinical records and sessions belong to the signed-in clinician.
+  const consultantAppointments = appointments.filter((appointment) => appointment.therapistId === activeConsultant.id);
 
   const completedCount = consultantAppointments.filter(a => a.status === 'Completed').length;
   const totalRevenueNpr = consultantAppointments
     .filter(a => a.status !== 'Cancelled')
     .reduce((sum, a) => sum + (a.feeNpr || activeConsultant.feeNpr), 0);
 
-  const handleCreateNote = (e) => {
+  const handleCreateNote = async (e) => {
     e.preventDefault();
     if (!noteSummary.trim()) return;
 
-    const apt = consultantAppointments.find(a => a.id === selectedAptId) || consultantAppointments[0];
+    const apt = consultantAppointments.find(a => a.id === selectedAptId);
+    if (!apt || savingNote) return;
 
-    addClinicalNote({
-      appointmentId: selectedAptId,
+    setSavingNote(true);
+    const saved = await addClinicalNote({
+      appointmentId: apt.id,
       clientName: apt ? apt.clientName : 'Client Session',
       therapistId: activeConsultant.id,
       summary: noteSummary.trim(),
       homework: noteHomework.trim() || 'Mindful breathing practice.',
-      nextStep: noteFollowUp.trim()
+      nextStep: noteFollowUp.trim(),
+      sourceId: noteSourceId
     });
 
+    setSavingNote(false);
+    if (!saved) return;
+    setNoteSourceId(crypto.randomUUID());
     setNoteSummary('');
     setNoteHomework('');
   };
@@ -97,13 +105,13 @@ export default function ConsultantDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Top Header Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="workspace-header rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start space-x-4">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-400 to-sky-600 text-white font-extrabold text-2xl flex items-center justify-center border-2 border-sky-300 shadow-sm flex-shrink-0">
               {activeConsultant.initials}
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl sm:text-3xl font-black text-[#0F2942] tracking-tight">
                   {activeConsultant.name}
                 </h1>
@@ -145,33 +153,33 @@ export default function ConsultantDashboard() {
         {/* 4 Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl p-5 border border-sky-200 shadow-soft">
-            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">Active Bookings</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">{translate("Active Bookings")}</div>
             <div className="text-2xl font-black text-[#0F2942] mt-1">{consultantAppointments.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Roster total</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">{translate("Roster total")}</div>
           </div>
 
           <div className="bg-white rounded-2xl p-5 border border-sky-200 shadow-soft">
-            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">Sessions Completed</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">{translate("Sessions Completed")}</div>
             <div className="text-2xl font-black text-[#0F2942] mt-1">{completedCount}</div>
             <div className="text-[11px] text-slate-400 mt-0.5">Telemetry verified</div>
           </div>
 
           <div className="bg-white rounded-2xl p-5 border border-sky-200 shadow-soft">
-            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">eSewa Revenue</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">{translate("eSewa Revenue")}</div>
             <div className="text-2xl font-black text-[#0F2942] mt-1">Rs. {totalRevenueNpr.toLocaleString()}</div>
             <div className="text-[11px] text-sky-600 mt-0.5">NPR verified</div>
           </div>
 
           <div className="bg-white rounded-2xl p-5 border border-sky-200 shadow-soft">
-            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">Client Rating</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-600">{translate("Client Rating")}</div>
             <div className="text-2xl font-black text-[#0F2942] mt-1">4.9 / 5.0</div>
             <div className="text-[11px] text-slate-400 mt-0.5">84 verified reviews</div>
           </div>
         </div>
 
         {/* Navigation Tabs in Baby Blue & White */}
-        <div className="flex border-b border-sky-200 gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-bold">
-          <button onClick={() => setActiveTab('profile')} className={`py-3 px-4 rounded-xl transition whitespace-nowrap ${activeTab === 'profile' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-sky-200/60'}`}>Profile & Booking</button>
+        <div className="fluo-workspace-tabs flex overflow-x-auto text-xs font-bold" role="group" aria-label={translate("Dashboard sections")}>
+          <button onClick={() => setActiveTab('profile')} className={`py-3 px-4 rounded-xl transition whitespace-nowrap ${activeTab === 'profile' ? 'bg-sky-500 text-white' : 'bg-white text-slate-600 border border-sky-200/60'}`}>{translate("Profile & Booking")}</button>
           <button
             onClick={() => setActiveTab('roster')}
             className={`py-3 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap ${
@@ -181,7 +189,7 @@ export default function ConsultantDashboard() {
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Patient Roster ({consultantAppointments.length})</span>
+            <span>{translate("Patient Roster (")}{consultantAppointments.length})</span>
           </button>
 
           <button
@@ -193,7 +201,7 @@ export default function ConsultantDashboard() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>Clinical Records ({clinicalNotes.length})</span>
+            <span>{translate("Clinical Records (")}{clinicalNotes.length})</span>
           </button>
 
           <button
@@ -205,7 +213,7 @@ export default function ConsultantDashboard() {
             }`}
           >
             <Clock className="w-4 h-4" />
-            <span>Availability Slots</span>
+            <span>{translate("Availability Slots")}</span>
           </button>
 
           <button
@@ -217,7 +225,7 @@ export default function ConsultantDashboard() {
             }`}
           >
             <DollarSign className="w-4 h-4" />
-            <span>eSewa Payouts & Settlement</span>
+            <span>{translate("eSewa Payouts & Settlement")}</span>
           </button>
         </div>
 
@@ -226,7 +234,7 @@ export default function ConsultantDashboard() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-[#0F2942] uppercase tracking-wider">
-                Booked Consultations
+                {translate("Booked Consultations")}
               </h2>
               <span className="text-xs text-sky-700 font-semibold">
                 Client privacy protected via pseudonymous handles
@@ -252,7 +260,7 @@ export default function ConsultantDashboard() {
                           </span>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          {apt.date} · {apt.mode} · <strong className="text-sky-700 font-mono">Rs. {apt.feeNpr} NPR</strong>
+                          {apt.date} · {translate(apt.mode)} · <strong className="text-sky-700 font-mono">Rs. {apt.feeNpr} NPR</strong>
                         </p>
                       </div>
                     </div>
@@ -264,7 +272,7 @@ export default function ConsultantDashboard() {
                         ? 'bg-slate-100 text-slate-700 border border-slate-200'
                         : 'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}>
-                      {apt.status}
+                      {translate(apt.status)}
                     </span>
                   </div>
 
@@ -282,7 +290,7 @@ export default function ConsultantDashboard() {
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow-xs transition"
                       >
                         <Video className="w-3.5 h-3.5" />
-                        <span>Start Telehealth Session</span>
+                        <span>{translate("Start Telehealth Session")}</span>
                       </button>
 
                       {apt.status !== 'Completed' && (
@@ -290,7 +298,7 @@ export default function ConsultantDashboard() {
                           onClick={() => completeAppointment(apt.id)}
                           className="px-3.5 py-2 bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 font-bold rounded-xl transition"
                         >
-                          Mark as Completed
+                          {translate("Mark as Completed")}
                         </button>
                       )}
                     </div>
@@ -303,7 +311,7 @@ export default function ConsultantDashboard() {
                       className="text-xs font-bold text-sky-600 hover:underline flex items-center gap-1"
                     >
                       <FileText className="w-3.5 h-3.5" />
-                      <span>Write Clinical Note</span>
+                      <span>{translate("Write Clinical Note")}</span>
                     </button>
                   </div>
                 </div>
@@ -319,22 +327,24 @@ export default function ConsultantDashboard() {
             {/* Form to add note */}
             <div className="md:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-soft space-y-5">
               <div>
-                <h2 className="text-xl font-bold text-[#0F2942]">New Clinical Consultation Note</h2>
+                <h2 className="text-xl font-bold text-[#0F2942]">{translate("New Clinical Consultation Note")}</h2>
                 <p className="text-xs text-slate-500">
-                  Secure practitioner notes. Adheres to Nepal mental healthcare confidentiality standards.
+                  {translate("Save consultation notes for your patient sessions.")}
                 </p>
               </div>
 
               <form onSubmit={handleCreateNote} className="space-y-4 text-xs">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    Select Patient Session
+                    {translate("Select Patient Session")}
                   </label>
                   <select
+                    required
                     value={selectedAptId}
                     onChange={(e) => setSelectedAptId(e.target.value)}
                     className="w-full p-2.5 bg-[#F0F8FF]/60 border border-sky-200 rounded-xl focus:bg-white focus:outline-none"
                   >
+                    <option value="" disabled>{translate("Select a patient session")}</option>
                     {consultantAppointments.map(a => (
                       <option key={a.id} value={a.id}>
                         {a.clientName} ({a.bookingCode} - {a.date})
@@ -345,9 +355,10 @@ export default function ConsultantDashboard() {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    Therapeutic Observations & Diagnostic Impression
+                    {translate("Therapeutic Observations & Diagnostic Impression")}
                   </label>
                   <textarea
+                    maxLength={10000}
                     rows={4}
                     required
                     value={noteSummary}
@@ -359,11 +370,12 @@ export default function ConsultantDashboard() {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    Prescribed Coping Homework / Exercises
+                    {translate("Prescribed Coping Homework / Exercises")}
                   </label>
                   <input
                     type="text"
                     value={noteHomework}
+                    maxLength={3000}
                     onChange={(e) => setNoteHomework(e.target.value)}
                     placeholder="e.g. 4-7-8 breathing practice twice daily, worry journal"
                     className="w-full p-2.5 bg-[#F0F8FF]/60 border border-sky-200 rounded-xl focus:bg-white focus:outline-none"
@@ -372,11 +384,12 @@ export default function ConsultantDashboard() {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    Follow-up Recommendation
+                    {translate("Follow-up Recommendation")}
                   </label>
                   <input
                     type="text"
                     value={noteFollowUp}
+                    maxLength={1000}
                     onChange={(e) => setNoteFollowUp(e.target.value)}
                     placeholder="e.g. Schedule review session in 7 to 10 days"
                     className="w-full p-2.5 bg-[#F0F8FF]/60 border border-sky-200 rounded-xl focus:bg-white focus:outline-none"
@@ -385,9 +398,10 @@ export default function ConsultantDashboard() {
 
                 <button
                   type="submit"
+                  disabled={savingNote || clinicalNotesLoading || !selectedAptId}
                   className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow-xs transition"
                 >
-                  Save Encrypted Clinical Record
+                  {savingNote ? translate("Saving…") : translate("Save Clinical Record")}
                 </button>
               </form>
             </div>
@@ -395,10 +409,12 @@ export default function ConsultantDashboard() {
             {/* List of past clinical notes */}
             <div className="md:col-span-6 space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Saved Patient Records ({clinicalNotes.length})
+                {translate("Saved Patient Records (")}{clinicalNotes.length})
               </h3>
 
               <div className="space-y-3">
+                {clinicalNotesLoading && <p role="status" className="text-sm text-slate-600">{translate("Loading clinical records…")}</p>}
+                {clinicalNotesError && <p role="alert" className="text-sm text-rose-700">{translate(clinicalNotesError)}</p>}
                 {clinicalNotes.map(n => (
                   <div key={n.id} className="bg-white rounded-2xl border border-sky-200 p-5 shadow-soft space-y-2 text-xs">
                     <div className="flex items-center justify-between">
@@ -407,7 +423,7 @@ export default function ConsultantDashboard() {
                     </div>
                     <p className="text-slate-700 leading-relaxed">{n.summary}</p>
                     <div className="pt-2 border-t border-sky-100 flex items-center justify-between text-[11px]">
-                      <span className="text-sky-700 font-semibold">Homework: {n.homework}</span>
+                      <span className="text-sky-700 font-semibold">{translate("Homework:")}{' '}{n.homework}</span>
                       <span className="text-slate-500">{n.nextStep}</span>
                     </div>
                   </div>
@@ -422,7 +438,7 @@ export default function ConsultantDashboard() {
         {activeTab === 'schedule' && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-soft max-w-2xl space-y-6">
             <div>
-              <h2 className="text-xl font-bold text-[#0F2942]">Manage Practice Hours & Booking Slots</h2>
+              <h2 className="text-xl font-bold text-[#0F2942]">{translate("Manage Practice Hours & Booking Slots")}</h2>
               <p className="text-xs text-slate-500">
                 Turn booking windows on or off. Patients will see these live in their booking calendar.
               </p>
@@ -430,7 +446,7 @@ export default function ConsultantDashboard() {
 
             <div className="space-y-3">
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                Daily Consultation Time Slots
+                {translate("Daily Consultation Time Slots")}
               </span>
 
               {Object.entries(consultantSlots).map(([slot, isEnabled]) => (
@@ -460,7 +476,7 @@ export default function ConsultantDashboard() {
             </div>
 
             <div className="p-4 bg-[#F0F8FF] rounded-2xl border border-sky-100 text-xs text-slate-600">
-              <strong className="text-[#0F2942] block mb-1">Standard Session Length: 50 minutes</strong>
+              <strong className="text-[#0F2942] block mb-1">{translate("Standard Session Length: 50 minutes")}</strong>
               Buffer interval of 10 minutes is automatically applied between video appointments.
             </div>
           </div>
@@ -472,7 +488,7 @@ export default function ConsultantDashboard() {
         {activeTab === 'earnings' && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-soft max-w-2xl space-y-6">
             <div>
-              <h2 className="text-xl font-bold text-[#0F2942]">eSewa Practitioner Payouts</h2>
+              <h2 className="text-xl font-bold text-[#0F2942]">{translate("eSewa Practitioner Payouts")}</h2>
               <p className="text-xs text-slate-500">
                 Direct digital remittance via Nepal's official eSewa digital wallet gateway.
               </p>
@@ -480,7 +496,7 @@ export default function ConsultantDashboard() {
 
             <div className="p-6 bg-gradient-to-r from-sky-50 to-[#F0F8FF] rounded-3xl border border-sky-200 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-sky-800">Available Payout Balance</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-sky-800">{translate("Available Payout Balance")}</span>
                 <span className="text-xs text-sky-600 font-semibold">Zero Commission Period (FYP)</span>
               </div>
               <div className="text-3xl sm:text-4xl font-black text-[#0F2942]">
@@ -489,12 +505,12 @@ export default function ConsultantDashboard() {
 
               <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-sky-200/60">
                 <div>
-                  <span className="text-slate-500 block">Registered eSewa Wallet:</span>
+                  <span className="text-slate-500 block">{translate("Registered eSewa Wallet:")}</span>
                   <strong className="text-slate-800 font-mono">{activeConsultant.esewaNumber}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Account Status:</span>
-                  <strong className="text-sky-700">Verified Practitioner</strong>
+                  <span className="text-slate-500 block">{translate("Account Status:")}</span>
+                  <strong className="text-sky-700">{translate("Verified Practitioner")}</strong>
                 </div>
               </div>
             </div>
@@ -503,7 +519,7 @@ export default function ConsultantDashboard() {
               onClick={handleWithdrawEsewa}
               className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm rounded-xl shadow-md shadow-sky-300/30 transition hover:scale-[1.01]"
             >
-              Request Settlement to eSewa Wallet
+              {translate("Request Settlement to eSewa Wallet")}
             </button>
           </div>
         )}

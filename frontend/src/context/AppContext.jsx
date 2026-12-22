@@ -1,14 +1,20 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { 
-  INITIAL_COMMUNITY_POSTS, 
-  INITIAL_APPOINTMENTS, 
-  INITIAL_REPORTS,
   INITIAL_CRISIS_LOGS,
-  INITIAL_CLINICAL_NOTES
 } from '../data/mockDatabase';
 
 const AppContext = createContext();
+
+async function communityRequest(path, token, method = 'GET', body, signal) {
+  const headers = {};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result === null) throw new Error(result?.error || 'Could not connect to Chautari. Please try again.');
+  return result;
+}
 
 export const AppProvider = ({ children }) => {
   const { isAuthenticated, currentUser, authToken } = useAuth();
@@ -18,17 +24,49 @@ export const AppProvider = ({ children }) => {
   });
 
   // Posts state
-  const [posts, setPosts] = useState(() => {
-    const saved = localStorage.getItem('fluorain_posts');
-    return saved ? JSON.parse(saved) : INITIAL_COMMUNITY_POSTS;
-  });
+  const [posts, setPosts] = useState([]);
+  const [postsError, setPostsError] = useState('');
 
   // Appointments state
-  const [appointments, setAppointments] = useState(() => {
-    const saved = localStorage.getItem('fluorain_appointments');
-    const storedAppointments = saved ? JSON.parse(saved) : INITIAL_APPOINTMENTS;
-    return storedAppointments.filter((appointment) => !['apt_101', 'apt_102', 'apt_103'].includes(appointment.id));
-  });
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(false);
+  const [appointmentsError, setAppointmentsError] = useState('');
+
+  useEffect(() => {
+    setAppointments([]);
+    setAppointmentsError('');
+    if (!authToken || !currentUser) {
+      setAppointmentsLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const loadAppointments = async () => {
+      setAppointmentsLoading(true);
+      try {
+        const response = await fetch('/api/appointments', {
+          headers: { Authorization: `Bearer ${authToken}` },
+          signal: controller.signal
+        });
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('The appointments service is unavailable. Please restart the backend and refresh this page.');
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not load appointments.');
+        if (!Array.isArray(result)) throw new Error('Could not load appointments.');
+        if (!controller.signal.aborted) setAppointments(result);
+      } catch (error) {
+        if (!controller.signal.aborted) setAppointmentsError(error.message);
+      } finally {
+        if (!controller.signal.aborted) setAppointmentsLoading(false);
+      }
+    };
+    loadAppointments();
+    window.addEventListener('focus', loadAppointments);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', loadAppointments);
+    };
+  }, [authToken, currentUser?.id, currentUser?._id, currentView]);
 
   // The directory starts empty; real clinicians are added through registration.
   const [therapistsList, setTherapistsList] = useState([]);
@@ -70,10 +108,35 @@ export const AppProvider = ({ children }) => {
   }, [currentUser?.id]);
 
   // Reports state (for Admin)
-  const [reports, setReports] = useState(() => {
-    const saved = localStorage.getItem('fluorain_reports');
-    return saved ? JSON.parse(saved) : INITIAL_REPORTS;
-  });
+  const [reports, setReports] = useState([]);
+  const [reportsError, setReportsError] = useState('');
+
+  useEffect(() => {
+    let controller;
+    const load = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      setPostsError('');
+      setReportsError('');
+      const loadPosts = communityRequest('/api/posts', authToken, 'GET', undefined, signal)
+        .then((result) => { if (!signal.aborted) setPosts(result); })
+        .catch((error) => { if (!signal.aborted) setPostsError(error.message); });
+      const loadReports = authToken && currentUser?.role === 'admin'
+        ? communityRequest('/api/admin/reports', authToken, 'GET', undefined, signal)
+          .then((result) => { if (!signal.aborted) setReports(result); })
+          .catch((error) => { if (!signal.aborted) setReportsError(error.message); })
+        : null;
+      await Promise.all([loadPosts, loadReports]);
+    };
+    if (currentUser?.role !== 'admin') setReports([]);
+    load();
+    window.addEventListener('focus', load);
+    return () => {
+      controller?.abort();
+      window.removeEventListener('focus', load);
+    };
+  }, [authToken, currentUser?.role, currentView]);
 
   // Crisis logs state (for Admin)
   const [crisisLogs, setCrisisLogs] = useState(() => {
@@ -81,12 +144,64 @@ export const AppProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : INITIAL_CRISIS_LOGS;
   });
 
-  // Clinical notes state (for Consultant)
-  const [clinicalNotes, setClinicalNotes] = useState(() => {
-    const saved = localStorage.getItem('fluorain_clinical_notes');
-    const storedNotes = saved ? JSON.parse(saved) : INITIAL_CLINICAL_NOTES;
-    return storedNotes.filter((note) => note.id !== 'note_01');
-  });
+  const [clinicalNotes, setClinicalNotes] = useState([]);
+  const [clinicalNotesLoading, setClinicalNotesLoading] = useState(false);
+  const [clinicalNotesError, setClinicalNotesError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setClinicalNotes([]);
+    setClinicalNotesError('');
+    if (!authToken || currentUser?.role !== 'doctor') {
+      setClinicalNotesLoading(false);
+      return;
+    }
+    const loadNotes = async () => {
+      setClinicalNotesLoading(true);
+      try {
+        const headers = { Authorization: 'Bearer ' + authToken, 'Content-Type': 'application/json' };
+        // Recover older browser notes only when they belong to this clinician
+        // and can be linked to one of their saved appointments.
+        let legacy = [];
+        try { legacy = JSON.parse(localStorage.getItem('fluorain_clinical_notes') || '[]'); } catch {}
+        if (!Array.isArray(legacy)) legacy = [];
+        const clinicianId = currentUser.id || currentUser._id;
+        const migratedIds = new Set();
+        for (const note of legacy) {
+          if (cancelled) return;
+          if (note.therapistId !== clinicianId || !note.summary?.trim() || !note.id) continue;
+          const matches = appointments.filter((appointment) =>
+            appointment.therapistId === clinicianId &&
+            (note.appointmentId ? appointment.id === note.appointmentId : appointment.clientName === note.clientName)
+          );
+          if (matches.length !== 1) continue;
+          const response = await fetch('/api/clinical-notes', {
+            method: 'POST', headers,
+            body: JSON.stringify({
+              appointmentId: matches[0].id, summary: note.summary,
+              homework: note.homework || '', nextStep: note.nextStep || '', sourceId: note.id
+            })
+          });
+          if (!response.ok) throw new Error('Could not transfer an older browser note. It is still kept in this browser.');
+          migratedIds.add(note.id);
+        }
+        if (migratedIds.size) {
+          const latest = JSON.parse(localStorage.getItem('fluorain_clinical_notes') || '[]');
+          localStorage.setItem('fluorain_clinical_notes', JSON.stringify(latest.filter((note) => !migratedIds.has(note.id))));
+        }
+        const response = await fetch('/api/clinical-notes', { headers });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(result)) throw new Error(result.error || 'Could not load clinical records. Restart the backend and refresh.');
+        if (!cancelled) setClinicalNotes(result);
+      } catch (error) {
+        if (!cancelled) setClinicalNotesError(error.message);
+      } finally {
+        if (!cancelled) setClinicalNotesLoading(false);
+      }
+    };
+    loadNotes();
+    return () => { cancelled = true; };
+  }, [authToken, currentUser?.id, currentUser?._id, currentUser?.role, appointments]);
 
   // Consultant Availability Slots
   const [consultantSlots, setConsultantSlots] = useState({
@@ -103,6 +218,7 @@ export const AppProvider = ({ children }) => {
   
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [bookingTherapist, setBookingTherapist] = useState(null);
+  const [bookingAfterSignIn, setBookingAfterSignIn] = useState(null);
   
   const [isEsewaOpen, setIsEsewaOpen] = useState(false);
   const [pendingBookingData, setPendingBookingData] = useState(null);
@@ -127,11 +243,7 @@ export const AppProvider = ({ children }) => {
     const handleStorage = (e) => {
       if (!e.newValue) return;
       try {
-        if (e.key === 'fluorain_appointments') setAppointments(JSON.parse(e.newValue));
-        else if (e.key === 'fluorain_posts') setPosts(JSON.parse(e.newValue));
-        else if (e.key === 'fluorain_reports') setReports(JSON.parse(e.newValue));
-        else if (e.key === 'fluorain_crisis_logs') setCrisisLogs(JSON.parse(e.newValue));
-        else if (e.key === 'fluorain_clinical_notes') setClinicalNotes(JSON.parse(e.newValue));
+        if (e.key === 'fluorain_crisis_logs') setCrisisLogs(JSON.parse(e.newValue));
       } catch {
         // ignore parse errors
       }
@@ -141,24 +253,10 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('fluorain_posts', JSON.stringify(posts));
-  }, [posts]);
-
-  useEffect(() => {
-    localStorage.setItem('fluorain_appointments', JSON.stringify(appointments));
-  }, [appointments]);
-
-  useEffect(() => {
-    localStorage.setItem('fluorain_reports', JSON.stringify(reports));
-  }, [reports]);
-
-  useEffect(() => {
     localStorage.setItem('fluorain_crisis_logs', JSON.stringify(crisisLogs));
   }, [crisisLogs]);
 
-  useEffect(() => {
-    localStorage.setItem('fluorain_clinical_notes', JSON.stringify(clinicalNotes));
-  }, [clinicalNotes]);
+
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -166,98 +264,36 @@ export const AppProvider = ({ children }) => {
   };
   const dismissToast = () => setToast(null);
 
-  // Community methods
-  const createPost = ({ title, content, category, isAnonymous, authorAlias, initials }) => {
-    const postInitials = initials || (authorAlias ? authorAlias.substring(0, 2).toUpperCase() : 'AN');
-    const newPost = {
-      id: `post_${Date.now()}`,
-      title,
-      content,
-      category: category || 'General Sharing',
-      isAnonymous,
-      authorAlias,
-      initials: postInitials,
-      timeAgo: 'Just now',
-      reactions: { care: 1, hugs: 0, insightful: 0 },
-      userReacted: 'care',
-      commentsCount: 0,
-      comments: []
-    };
-    setPosts([newPost, ...posts]);
-    showToast('Your thoughts have been shared safely with the community.');
+  const saveCommunityChange = async (path, body, onSaved, message, method = 'POST') => {
+    if (!authToken) {
+      showToast('Sign in to participate in Chautari.', 'info');
+      return false;
+    }
+    try {
+      const result = await communityRequest(path, authToken, method, body);
+      onSaved(result);
+      if (message) showToast(message);
+      return true;
+    } catch (error) {
+      showToast(error.message, 'error');
+      return false;
+    }
   };
 
-  const reactToPost = (postId, reactionType) => {
-    setPosts(prev =>
-      prev.map(p => {
-        if (p.id !== postId) return p;
-        const currentReacted = p.userReacted;
-        const updatedReactions = { ...p.reactions };
+  const replacePost = (post) => setPosts((previous) => previous.map((item) => item.id === post.id ? post : item));
+  const createPost = (post) => saveCommunityChange('/api/posts', post,
+    (saved) => setPosts((previous) => [saved, ...previous.filter((item) => item.id !== saved.id)]), 'Your post was shared.');
+  const reactToPost = (postId, reaction) => saveCommunityChange('/api/posts/' + postId + '/reactions', { reaction }, replacePost);
+  const addComment = (postId, comment) => saveCommunityChange('/api/posts/' + postId + '/comments', comment, replacePost, 'Your reply was posted.');
+  const reportPost = (postId) => saveCommunityChange('/api/posts/' + postId + '/reports', {}, () => {}, 'Post reported for moderation review.');
 
-        if (currentReacted === reactionType) {
-          updatedReactions[reactionType] = Math.max(0, updatedReactions[reactionType] - 1);
-          return { ...p, reactions: updatedReactions, userReacted: null };
-        } else {
-          if (currentReacted) {
-            updatedReactions[currentReacted] = Math.max(0, updatedReactions[currentReacted] - 1);
-          }
-          updatedReactions[reactionType] = (updatedReactions[reactionType] || 0) + 1;
-          return { ...p, reactions: updatedReactions, userReacted: reactionType };
-        }
-      })
-    );
-  };
-
-  const addComment = (postId, { text, authorAlias, isAnonymous, initials }) => {
-    const commentInitials = initials || (authorAlias ? authorAlias.substring(0, 2).toUpperCase() : 'AN');
-    const newComment = {
-      id: `c_${Date.now()}`,
-      authorAlias,
-      isAnonymous,
-      initials: commentInitials,
-      timeAgo: 'Just now',
-      text
-    };
-
-    setPosts(prev =>
-      prev.map(p => {
-        if (p.id !== postId) return p;
-        return {
-          ...p,
-          commentsCount: p.commentsCount + 1,
-          comments: [...p.comments, newComment]
-        };
-      })
-    );
-    showToast('Your supportive reply was posted.');
-  };
-
-  const reportPost = (postId) => {
-    const post = posts.find(p => p.id === postId);
-    const newReport = {
-      id: `rep_${Date.now()}`,
-      postId,
-      postTitle: post ? post.title : 'Community Post',
-      reportedBy: 'Active User',
-      reason: 'Flagged by peer user for review',
-      timestamp: 'Just now',
-      status: 'Pending Review'
-    };
-    setReports([newReport, ...reports]);
-    showToast('Thank you for keeping our community safe. Post flagged for moderation review.', 'info');
-  };
-
-  // Admin moderation actions
-  const dismissReport = (reportId) => {
-    setReports(prev => prev.filter(r => r.id !== reportId));
-    showToast('Report dismissed after review.');
-  };
-
-  const deleteReportedPost = (reportId, postId) => {
-    setPosts(prev => prev.filter(p => p.id !== postId));
-    setReports(prev => prev.filter(r => r.id !== reportId));
-    showToast('Post removed from community per safety guidelines.', 'info');
-  };
+  const dismissReport = (reportId) => saveCommunityChange('/api/admin/reports/' + reportId, { action: 'dismiss' },
+    () => setReports((previous) => previous.filter((report) => report.id !== reportId)), 'Report dismissed.', 'PATCH');
+  const deleteReportedPost = (reportId) => saveCommunityChange('/api/admin/reports/' + reportId, { action: 'remove-post' },
+    ({ postId }) => {
+      setPosts((previous) => previous.filter((post) => post.id !== postId));
+      setReports((previous) => previous.filter((report) => report.postId !== postId));
+    }, 'Post removed from Chautari.', 'PATCH');
 
   const updateTherapistVerification = async (therapistId, status) => {
     try {
@@ -278,19 +314,22 @@ export const AppProvider = ({ children }) => {
   };
 
   // Consultant actions
-  const addClinicalNote = ({ appointmentId, clientName, therapistId, summary, homework, nextStep }) => {
-    const newNote = {
-      id: `note_${Date.now()}`,
-      appointmentId,
-      clientName,
-      date: 'Today',
-      therapistId: therapistId || 'th_01',
-      summary,
-      homework,
-      nextStep
-    };
-    setClinicalNotes([newNote, ...clinicalNotes]);
-    showToast('Confidential clinical note saved.');
+  const addClinicalNote = async (note) => {
+    try {
+      const response = await fetch('/api/clinical-notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+        body: JSON.stringify(note)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not save the clinical note.');
+      setClinicalNotes((previous) => [result, ...previous.filter((item) => item.id !== result.id)]);
+      showToast('Clinical note saved to the database.');
+      return true;
+    } catch (error) {
+      showToast(error.message, 'error');
+      return false;
+    }
   };
 
   const toggleConsultantSlot = (slot) => {
@@ -310,6 +349,7 @@ export const AppProvider = ({ children }) => {
   // Booking & Appointment methods
   const openBookingModal = (therapist) => {
     if (!isAuthenticated) {
+      setBookingAfterSignIn(therapist);
       setCurrentView('login');
       showToast('Please sign in as a patient before booking an appointment.', 'info');
       return;
@@ -319,6 +359,15 @@ export const AppProvider = ({ children }) => {
       return;
     }
     setBookingTherapist(therapist);
+    setIsBookingOpen(true);
+  };
+
+  const resumeBooking = (user, dashboard) => {
+    const requested = bookingAfterSignIn;
+    setBookingAfterSignIn(null);
+    setCurrentView(dashboard);
+    if (user.role !== 'patient' || !requested) return;
+    setBookingTherapist(requested);
     setIsBookingOpen(true);
   };
 
@@ -364,6 +413,7 @@ export const AppProvider = ({ children }) => {
       setAppointments((prev) => [result, ...prev]);
       setIsEsewaOpen(false);
       setPendingBookingData(null);
+      setCurrentView('patient');
       showToast(`Appointment confirmed with ${result.therapistName}!`, 'success');
     } catch (error) {
       setIsEsewaOpen(false);
@@ -409,26 +459,34 @@ export const AppProvider = ({ children }) => {
         currentView,
         setCurrentView,
         posts,
+        postsError,
         createPost,
         reactToPost,
         addComment,
         reportPost,
         reports,
+        reportsError,
         dismissReport,
         deleteReportedPost,
         crisisLogs,
         clinicalNotes,
+        clinicalNotesLoading,
+        clinicalNotesError,
         addClinicalNote,
         consultantSlots,
         toggleConsultantSlot,
         completeAppointment,
         appointments,
+        appointmentsLoading,
+        appointmentsError,
         therapists: therapistsList,
         updateTherapistVerification,
         openBookingModal,
         closeBookingModal,
         isBookingOpen,
         bookingTherapist,
+        bookingAfterSignIn,
+        resumeBooking,
         initiatePayment,
         isEsewaOpen,
         setIsEsewaOpen,

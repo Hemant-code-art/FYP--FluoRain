@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { 
   X, 
@@ -20,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 
 export default function UserProfileModal() {
+  const { t: translate } = useLanguage();
   const { 
     currentUser,
     user, 
@@ -60,10 +62,10 @@ export default function UserProfileModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 flex flex-col max-h-[90vh]">
+      <div className="fluo-dialog relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 flex flex-col max-h-[90vh]">
         
         {/* Header in Baby Blue Gradient */}
-        <div className="px-6 py-5 bg-gradient-to-r from-sky-400 via-sky-500 to-sky-400 text-white flex items-center justify-between">
+        <div className="px-6 py-5 dialog-header text-white flex items-center justify-between">
           <div className="flex items-center space-x-3.5">
             <div className="w-12 h-12 rounded-2xl bg-white/20 text-white font-extrabold flex items-center justify-center text-base border border-white/30 shadow-inner">
               {activeInitials}
@@ -102,7 +104,7 @@ export default function UserProfileModal() {
             }`}
           >
             <Sliders className="w-4 h-4 text-sky-500" />
-            <span>Profile & Persona Settings</span>
+            <span>{translate("Profile & Persona Settings")}</span>
           </button>
 
           <button
@@ -114,7 +116,7 @@ export default function UserProfileModal() {
             }`}
           >
             <Shield className="w-4 h-4 text-sky-500" />
-            <span>Privacy & Security Controls</span>
+            <span>{translate("Privacy & Security Controls")}</span>
           </button>
         </div>
 
@@ -129,9 +131,9 @@ export default function UserProfileModal() {
               {userRole === 'patient' && (
                 <div className="p-4 bg-[#F0F8FF] rounded-2xl border border-sky-200 flex items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-bold text-[#0F2942] text-xs sm:text-sm">Anonymous Identity Shield</h4>
+                    <h4 className="font-bold text-[#0F2942] text-xs sm:text-sm">{translate("Anonymous Identity Shield")}</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">
-                      Switch between your random pseudonym in Chautari and your real legal profile.
+                      {translate("Switch between your random pseudonym in Chautari and your real legal profile.")}
                     </p>
                   </div>
 
@@ -154,14 +156,14 @@ export default function UserProfileModal() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-sky-900 uppercase tracking-wider">
-                      Anonymous Chautari Alias
+                      {translate("Anonymous Chautari Alias")}
                     </label>
                     <button
                       onClick={regenerateAlias}
                       className="text-xs text-sky-600 font-bold hover:underline flex items-center gap-1"
                     >
                       <RefreshCw className="w-3 h-3 text-sky-500" />
-                      <span>Generate Random</span>
+                      <span>{translate("Generate Random")}</span>
                     </button>
                   </div>
 
@@ -182,13 +184,13 @@ export default function UserProfileModal() {
               {/* User Real Account Details (Settings) */}
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider">
-                  Account Details
+                  {translate("Account Details")}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   <div className="p-3 bg-[#F0F8FF]/50 rounded-xl border border-sky-100 flex items-center gap-2.5">
                     <User className="w-4 h-4 text-sky-500 shrink-0" />
                     <div className="truncate">
-                      <span className="text-slate-400 block text-[10px]">Full Name</span>
+                      <span className="text-slate-400 block text-[10px]">{translate("Full Name")}</span>
                       <strong className="text-slate-800">{user.fullName || 'Anonymous Patient'}</strong>
                     </div>
                   </div>
@@ -196,7 +198,7 @@ export default function UserProfileModal() {
                   <div className="p-3 bg-[#F0F8FF]/50 rounded-xl border border-sky-100 flex items-center gap-2.5">
                     <Mail className="w-4 h-4 text-sky-500 shrink-0" />
                     <div className="truncate">
-                      <span className="text-slate-400 block text-[10px]">Email Address</span>
+                      <span className="text-slate-400 block text-[10px]">{translate("Email Address")}</span>
                       <strong className="text-slate-800">{user.email || 'No email available'}</strong>
                     </div>
                   </div>
@@ -204,7 +206,7 @@ export default function UserProfileModal() {
                   <div className="p-3 bg-[#F0F8FF]/50 rounded-xl border border-sky-100 flex items-center gap-2.5">
                     <Phone className="w-4 h-4 text-sky-500 shrink-0" />
                     <div className="truncate">
-                      <span className="text-slate-400 block text-[10px]">Contact (Nepal)</span>
+                      <span className="text-slate-400 block text-[10px]">{translate("Contact (Nepal)")}</span>
                       <strong className="text-slate-800">{user.phone || '+977 9841234567'}</strong>
                     </div>
                   </div>
@@ -212,7 +214,7 @@ export default function UserProfileModal() {
                   <div className="p-3 bg-[#F0F8FF]/50 rounded-xl border border-sky-100 flex items-center gap-2.5">
                     <MapPin className="w-4 h-4 text-sky-500 shrink-0" />
                     <div className="truncate">
-                      <span className="text-slate-400 block text-[10px]">Region</span>
+                      <span className="text-slate-400 block text-[10px]">{translate("Region")}</span>
                       <strong className="text-slate-800">{user.city || 'Kathmandu, Nepal'}</strong>
                     </div>
                   </div>
@@ -226,17 +228,17 @@ export default function UserProfileModal() {
           {activeTab === 'privacy' && (
             <div className="space-y-4">
               <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
-                Data Sovereignty & Privacy Controls
+                {translate("Data Sovereignty & Privacy Controls")}
               </span>
 
               <div className="space-y-3">
                 <label className="flex items-start justify-between p-3.5 bg-[#F0F8FF] rounded-2xl border border-sky-200 cursor-pointer">
                   <div className="pr-4">
                     <span className="font-bold text-[#0F2942] text-xs block">
-                      Always mask identity in Chautari
+                      {translate("Always mask identity in Chautari")}
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Ensures your real name and email never leak into forum questions or comments.
+                      {translate("Ensures your real name and email never leak into forum questions or comments.")}
                     </span>
                   </div>
                   <input
@@ -250,7 +252,7 @@ export default function UserProfileModal() {
                 <label className="flex items-start justify-between p-3.5 bg-[#F0F8FF] rounded-2xl border border-sky-200 cursor-pointer">
                   <div className="pr-4">
                     <span className="font-bold text-[#0F2942] text-xs block">
-                      Auto-purge AI chat transcripts upon session close
+                      {translate("Auto-purge AI chat transcripts upon session close")}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       Leaves zero persistent conversation history on our server or device.
@@ -267,10 +269,10 @@ export default function UserProfileModal() {
                 <label className="flex items-start justify-between p-3.5 bg-[#F0F8FF] rounded-2xl border border-sky-200 cursor-pointer">
                   <div className="pr-4">
                     <span className="font-bold text-[#0F2942] text-xs block">
-                      Share confidential pre-care reflection with counselor
+                      {translate("Share confidential pre-care reflection with counselor")}
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Allows therapist to read your brief concerns before your telehealth call starts.
+                      {translate("Allows therapist to read your brief concerns before your telehealth call starts.")}
                     </span>
                   </div>
                   <input
@@ -299,7 +301,7 @@ export default function UserProfileModal() {
             onClick={handleGoToDashboard}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-white px-3.5 py-2 rounded-xl border border-sky-200 shadow-2xs hover:bg-sky-50 transition"
           >
-            <span>Go to {userRole === 'doctor' ? 'Doctor' : userRole === 'admin' ? 'Admin' : 'Patient'} Dashboard</span>
+            <span>{translate("Go to")}{' '}{userRole === 'doctor' ? 'Doctor' : userRole === 'admin' ? 'Admin' : 'Patient'}{' '}{translate("Dashboard")}</span>
             <ArrowRight className="w-3.5 h-3.5 text-sky-600" />
           </button>
 
@@ -309,7 +311,7 @@ export default function UserProfileModal() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100/80 px-3.5 py-2 rounded-xl border border-red-200 transition"
           >
             <LogOut className="w-3.5 h-3.5 text-red-500" />
-            <span>Sign Out</span>
+            <span>{translate("Sign Out")}</span>
           </button>
         </div>
 

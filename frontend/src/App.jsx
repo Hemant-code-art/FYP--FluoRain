@@ -1,3 +1,4 @@
+import { useLanguage } from "./context/LanguageContext";
 import React from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppProvider, useApp } from './context/AppContext';
@@ -103,10 +104,11 @@ function ProtectedDashboard({ requiredRole, children }) {
 }
 
 function MainLayout() {
+  const { t: translate } = useLanguage();
   const { toast, currentView } = useApp();
 
   return (
-    <div className="min-h-screen flex flex-col relative bg-[#F0F8FF]">
+    <div className="stitch-shell min-h-screen flex flex-col relative">
       {/* 1. Nepal Emergency Helplines Bar */}
       <CrisisHotlineBanner />
 
@@ -114,7 +116,7 @@ function MainLayout() {
       <Navbar />
 
       {/* 3. Main Views & Dashboards */}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0" data-view={currentView}>
         {/* Dedicated Login View */}
         {currentView === 'login' && <LoginPage />}
 
@@ -167,15 +169,15 @@ function MainLayout() {
         <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center px-4 py-8" role="presentation">
           <section role="alert" aria-labelledby="warning-title" aria-describedby="warning-message" className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-amber-200 bg-white p-7 text-center shadow-2xl shadow-slate-900/20 sm:p-8">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700"><AlertTriangle className="h-7 w-7" /></div>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-700">Booking notice</p>
-            <h2 id="warning-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#183748]">Appointment booking unavailable</h2>
-            <p id="warning-message" className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-600">{toast.message}</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-700">{translate("Booking notice")}</p>
+            <h2 id="warning-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#183748]">{translate("Appointment booking unavailable")}</h2>
+            <p id="warning-message" className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-600">{translate(toast.message)}</p>
           </section>
         </div>
       ) : toast && (
         <div className="fixed bottom-6 right-6 z-50 animate-bounce">
           <div className="px-5 py-3.5 rounded-2xl shadow-baby text-xs sm:text-sm font-bold border flex items-center space-x-2.5 bg-sky-500 text-white border-sky-300">
-            <span>{toast.message}</span>
+            <span>{translate(toast.message)}</span>
           </div>
         </div>
       )}

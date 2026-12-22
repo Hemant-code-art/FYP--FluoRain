@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
@@ -14,6 +15,7 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 export default function AIChatbotModal() {
+  const { t: translate } = useLanguage();
   const { isChatOpen, setIsChatOpen, chatPrefill, setActiveSpecialtyFilter } = useApp();
   const { user, isAnonymous } = useAuth();
 
@@ -192,10 +194,10 @@ export default function AIChatbotModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col h-[90vh] max-h-[750px] overflow-hidden border border-sky-200">
+      <div className="fluo-chat-dialog fluo-dialog relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col h-[90vh] max-h-[750px] overflow-hidden border border-sky-200">
         
         {/* Chat Header in Baby Blue */}
-        <div className="px-5 py-4 bg-gradient-to-r from-sky-400 via-sky-500 to-sky-400 text-white flex items-center justify-between">
+        <div className="px-5 py-4 dialog-header text-white flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="relative w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center border border-white/30 shadow-inner">
               <Bot className="w-5 h-5 text-white" />
@@ -203,13 +205,13 @@ export default function AIChatbotModal() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base tracking-tight text-white">Fluo Guide (AI)</h3>
+                <h3 className="font-extrabold text-base tracking-tight text-white">{translate("Fluo Guide (AI)")}</h3>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-white/25 text-white px-2.5 py-0.5 rounded-full">
-                  Zero Stigma
+                  {translate("Zero Stigma")}
                 </span>
               </div>
               <p className="text-xs text-sky-100 font-medium">
-                Talking anonymously as <span className="font-bold underline text-white">{isAnonymous ? user.anonymousAlias : user.fullName}</span>
+                {translate("Talking anonymously as")}{' '}<span className="font-bold underline text-white">{isAnonymous ? user.anonymousAlias : user.fullName}</span>
               </p>
             </div>
           </div>
@@ -228,14 +230,14 @@ export default function AIChatbotModal() {
                 setBreathingActive(false);
               }}
               className="p-2 text-white/80 hover:text-white rounded-xl hover:bg-white/10 transition"
-              title="Clear conversation"
+              title={translate("Clear conversation")}
             >
               <RefreshCw className="w-4 h-4" />
             </button>
             <button
               onClick={() => setIsChatOpen(false)}
               className="p-2 text-white/80 hover:text-white rounded-xl hover:bg-white/10 transition"
-              title="Close chat"
+              title={translate("Close chat")}
             >
               <X className="w-5 h-5" />
             </button>
@@ -247,11 +249,11 @@ export default function AIChatbotModal() {
           <div className="flex items-center space-x-1.5 font-medium">
             <ShieldAlert className="w-4 h-4 text-sky-600 flex-shrink-0" />
             <span>
-              <strong>Safety Note:</strong> Fluo offers general guidance only. <u>No diagnosis or prescription</u>. For crisis call <strong>1166</strong>.
+              <strong>{translate("Safety Note:")}</strong>{' '}{translate("Fluo offers general guidance only.")}{' '}<u>{translate("No diagnosis or prescription")}</u>{translate(". For crisis call")}{' '}<strong>1166</strong>.
             </span>
           </div>
           <span className="hidden sm:inline-block text-[11px] text-sky-700 bg-white px-2 py-0.5 rounded border border-sky-200 font-semibold">
-            Confidential
+            {translate("Confidential")}
           </span>
         </div>
 
@@ -292,7 +294,7 @@ export default function AIChatbotModal() {
                       onClick={() => setBreathingActive(false)}
                       className="mt-2 text-xs font-semibold text-sky-600 hover:text-sky-800 underline"
                     >
-                      Done with breathing
+                      {translate("Done with breathing")}
                     </button>
                   </div>
                 )}
@@ -300,12 +302,12 @@ export default function AIChatbotModal() {
                 {/* Suggested Action Button in Baby Blue */}
                 {m.suggestedAction === 'browse_therapists' && (
                   <div className="mt-3 pt-3 border-t border-sky-100 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">Ready for the next step?</span>
+                    <span className="text-xs font-semibold text-slate-500">{translate("Ready for the next step?")}</span>
                     <button
                       onClick={() => handleBookSpecialist(m.recommendedSpecialty)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-lg shadow-sm transition"
                     >
-                      <span>Find {m.recommendedSpecialty || 'Specialist'}</span>
+                      <span>{translate("Find")}{' '}{m.recommendedSpecialty || 'Specialist'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -319,7 +321,7 @@ export default function AIChatbotModal() {
                       className="flex items-center justify-center gap-2 w-full py-2 bg-rose-600 text-white font-bold text-xs rounded-xl hover:bg-rose-700 transition"
                     >
                       <PhoneCall className="w-4 h-4" />
-                      Call Nepal Helpline 1166 (Toll-Free)
+                      {translate("Call Nepal Helpline 1166 (Toll-Free)")}
                     </a>
                   </div>
                 )}
@@ -349,7 +351,7 @@ export default function AIChatbotModal() {
           {isTyping && (
             <div className="flex items-center space-x-2 text-sky-600 text-xs py-2 font-medium">
               <Bot className="w-4 h-4 animate-bounce text-sky-500" />
-              <span>Fluo is listening and reflecting...</span>
+              <span>{translate("Fluo is listening and reflecting...")}</span>
             </div>
           )}
 
@@ -369,7 +371,7 @@ export default function AIChatbotModal() {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Express what's on your mind in Nepali or English..."
+              placeholder={translate("Express what's on your mind in Nepali or English...")}
               className="flex-1 px-4 py-2.5 bg-[#F0F8FF]/60 hover:bg-[#F0F8FF] focus:bg-white border border-sky-200 focus:outline-none focus:ring-2 focus:ring-sky-400/40 rounded-xl text-sm transition"
             />
             <button

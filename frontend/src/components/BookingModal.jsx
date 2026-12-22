@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useEffect, useState } from 'react';
 import { 
   X, 
@@ -13,6 +14,7 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 export default function BookingModal() {
+  const { t: translate } = useLanguage();
   const { isBookingOpen, closeBookingModal, bookingTherapist, initiatePayment } = useApp();
   const { user, isAnonymous } = useAuth();
   const [selectedMode, setSelectedMode] = useState('');
@@ -56,21 +58,22 @@ export default function BookingModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 max-h-[92vh] flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="booking-heading" className="fluo-booking relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 max-h-[92vh] flex flex-col">
         
         {/* Modal Header in Baby Blue */}
-        <div className="px-6 py-4 bg-gradient-to-r from-sky-400 via-sky-500 to-sky-400 text-white flex items-center justify-between">
+        <div className="px-6 py-4 dialog-header text-white flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-11 h-11 rounded-xl bg-white/20 text-white font-extrabold text-sm flex items-center justify-center border border-white/40 shadow-inner">
               {bookingTherapist.initials}
             </div>
             <div>
-              <h3 className="font-bold text-base leading-tight">Book Consultation</h3>
+              <h3 id="booking-heading" className="font-bold text-base leading-tight">{translate("Book Consultation")}</h3>
               <p className="text-xs text-sky-100">{bookingTherapist.name} · {bookingTherapist.title}</p>
             </div>
           </div>
           <button
             onClick={closeBookingModal}
+            aria-label={translate("Close booking")}
             className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10"
           >
             <X className="w-5 h-5" />
@@ -78,12 +81,12 @@ export default function BookingModal() {
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleProceedToPayment} className="p-6 overflow-y-auto space-y-6 flex-1 text-sm bg-white">
+        <form onSubmit={handleProceedToPayment} className="fluo-booking-form overflow-y-auto flex-1 text-sm"><div className="fluo-booking-options space-y-6">
           
           {/* Consultation Mode Selector */}
           <div>
             <label className="block text-xs font-bold text-sky-800 uppercase tracking-wider mb-2">
-              1. Select Consultation Mode
+              {translate("1. Select Consultation Mode")}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {bookingTherapist.consultationModes.map((mode, i) => {
@@ -92,6 +95,7 @@ export default function BookingModal() {
                   <button
                     key={i}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedMode(mode)}
                     className={`p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1.5 ${
                       isSelected
@@ -102,7 +106,7 @@ export default function BookingModal() {
                     {mode.includes('Video') && <Video className={`w-4 h-4 ${isSelected ? 'text-sky-600' : 'text-slate-400'}`} />}
                     {mode.includes('Voice') && <Phone className={`w-4 h-4 ${isSelected ? 'text-sky-600' : 'text-slate-400'}`} />}
                     {mode.includes('Clinic') && <Building2 className={`w-4 h-4 ${isSelected ? 'text-sky-600' : 'text-slate-400'}`} />}
-                    <span className="text-xs">{mode}</span>
+                    <span className="text-xs">{translate(mode)}</span>
                   </button>
                 );
               })}
@@ -112,11 +116,11 @@ export default function BookingModal() {
           {/* Date & Time Slot Picker */}
           <div>
             <label className="block text-xs font-bold text-sky-800 uppercase tracking-wider mb-2">
-              2. Select Available Day & Time Slot
+              {translate("2. Select Available Day & Time Slot")}
             </label>
             
-            <p className="mb-2 text-xs text-slate-500">Available weekdays: {bookingTherapist.availableDays.join(', ')}</p>
-            <input type="date" required min={new Date().toISOString().slice(0, 10)} value={selectedDay} onChange={(e) => { setSelectedDay(e.target.value); setFormError(''); }} className="mb-3 rounded-xl border border-sky-200 px-3 py-2 text-sm" />
+            <p className="mb-2 text-xs text-slate-500">{translate("Available weekdays:")}{' '}{bookingTherapist.availableDays.join(', ')}</p>
+            <input type="date" aria-label={translate("Consultation date")} required min={new Date().toISOString().slice(0, 10)} value={selectedDay} onChange={(e) => { setSelectedDay(e.target.value); setFormError(''); }} className="mb-3 rounded-xl border border-sky-200 px-3 py-2 text-sm" />
 
             {/* Slots */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -124,6 +128,7 @@ export default function BookingModal() {
                 <button
                   key={idx}
                   type="button"
+                  aria-pressed={selectedSlot === slot}
                   onClick={() => setSelectedSlot(slot)}
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border text-center transition ${
                     selectedSlot === slot
@@ -136,7 +141,7 @@ export default function BookingModal() {
                 </button>
               ))}
             </div>
-            {formError && <p role="alert" className="mt-2 text-xs font-semibold text-rose-700">{formError}</p>}
+            {formError && <p role="alert" className="mt-2 text-xs font-semibold text-rose-700">{translate(formError)}</p>}
           </div>
 
           {/* Privacy & Identity Option in Baby Blue */}
@@ -144,10 +149,10 @@ export default function BookingModal() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-sky-500" />
-                3. Privacy & Booking Identity
+                {translate("3. Privacy & Booking Identity")}
               </span>
               <span className="text-[10px] font-semibold text-sky-700 bg-white px-2.5 py-0.5 rounded-full border border-sky-200">
-                Zero Stigma
+                {translate("Zero Stigma")}
               </span>
             </div>
 
@@ -161,7 +166,7 @@ export default function BookingModal() {
                   className="w-4 h-4 text-sky-500 focus:ring-sky-400"
                 />
                 <span className="text-xs font-medium text-slate-800">
-                  Book as <strong>Anonymous ({user.anonymousAlias})</strong>
+                  {translate("Book as")}{' '}<strong>{translate("Anonymous (")}{user.anonymousAlias})</strong>
                 </span>
               </label>
 
@@ -174,7 +179,7 @@ export default function BookingModal() {
                   className="w-4 h-4 text-sky-500 focus:ring-sky-400"
                 />
                 <span className="text-xs font-medium text-slate-800">
-                  Use Real Name ({user.fullName})
+                  {translate("Use Real Name (")}{user.fullName})
                 </span>
               </label>
             </div>
@@ -189,7 +194,7 @@ export default function BookingModal() {
           {/* Confidential Pre-Care Note */}
           <div>
             <label className="block text-xs font-bold text-sky-800 uppercase tracking-wider mb-1">
-              4. Brief Confidential Note (Optional)
+              {translate("4. Brief Confidential Note (Optional)")}
             </label>
             <textarea
               rows={2}
@@ -200,14 +205,17 @@ export default function BookingModal() {
             />
           </div>
 
-          {/* Pricing & eSewa Breakdown in Baby Blue & White */}
+          </div>
+          <aside className="fluo-booking-summary" aria-label={translate("Booking summary")}>
+            <h4>{translate("Booking summary")}</h4>
+            <dl><dt>{translate("Consultation")}</dt><dd>{translate(selectedMode) || translate("Choose a mode")}</dd><dt>{translate("Date")}</dt><dd>{selectedDay || translate("Choose a date")}</dd><dt>{translate("Time (NPT)")}</dt><dd>{selectedSlot || translate("Choose a time")}</dd></dl>
           <div className="bg-sky-50 rounded-2xl p-4 border border-sky-200 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-sky-950">
-                Total Session Fee (50 mins)
+                {translate("Total Session Fee (50 mins)")}
               </div>
               <div className="text-[11px] text-sky-700">
-                Zero platform markup · Direct eSewa Digital Payment
+                {translate("eSewa payment simulation")}
               </div>
             </div>
             <div className="text-right">
@@ -225,17 +233,18 @@ export default function BookingModal() {
               onClick={closeBookingModal}
               className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-800"
             >
-              Cancel
+              {translate("Cancel")}
             </button>
             <button
               type="submit"
               className="flex items-center gap-2 px-6 py-3 bg-[#60bb46] hover:bg-[#52a63b] text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-md transition-all hover:scale-[1.02]"
             >
-              <span>Pay with eSewa (Rs. {bookingTherapist.feeNpr})</span>
+              <span>{translate("Continue to eSewa")}</span>
               <CreditCard className="w-4 h-4" />
             </button>
           </div>
 
+          </aside>
         </form>
 
       </div>

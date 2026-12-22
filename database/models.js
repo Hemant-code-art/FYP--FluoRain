@@ -34,11 +34,25 @@ const postSchema = new Schema({
   isAnonymous: { type: Boolean, default: true }, initials: String, category: String,
   title: { type: String, required: true, trim: true }, content: { type: String, required: true },
   reactions: { care: { type: Number, default: 0 }, hugs: { type: Number, default: 0 }, insightful: { type: Number, default: 0 } },
-  commentsCount: { type: Number, default: 0 }
-}, { timestamps: true });
+  reactionByUser: { type: Map, of: String, default: () => ({}) },
+  commentsCount: { type: Number, default: 0 },
+  comments: [{ authorAlias: String, isAnonymous: Boolean, initials: String, text: String, createdAt: Date }],
+  removedAt: Date
+}, { timestamps: true, optimisticConcurrency: true });
 
 const reportSchema = new Schema({ reporterId: { type: Schema.Types.ObjectId, ref: 'User' }, postId: { type: Schema.Types.ObjectId, ref: 'Post' }, reason: String, details: String, status: { type: String, default: 'open' } }, { timestamps: true });
-const clinicalNoteSchema = new Schema({ appointmentId: { type: Schema.Types.ObjectId, ref: 'Appointment', required: true }, patientId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, clinicianId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, note: { type: String, required: true }, followUp: String }, { timestamps: true });
+reportSchema.index({ reporterId: 1, postId: 1 }, { unique: true, partialFilterExpression: { status: 'open', reporterId: { $type: 'objectId' }, postId: { $type: 'objectId' } } });
+const clinicalNoteSchema = new Schema({
+  appointmentId: { type: Schema.Types.ObjectId, ref: 'Appointment', required: true },
+  patientId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  clinicianId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  note: { type: String, required: true, trim: true, maxlength: 10000 },
+  homework: { type: String, default: '', maxlength: 3000 },
+  followUp: { type: String, default: '', maxlength: 1000 },
+  clientName: String,
+  sourceId: String
+}, { timestamps: true });
+clinicalNoteSchema.index({ clinicianId: 1, sourceId: 1 }, { unique: true, partialFilterExpression: { sourceId: { $type: 'string' } } });
 
 export const User = model('User', userSchema);
 export const Appointment = model('Appointment', appointmentSchema);

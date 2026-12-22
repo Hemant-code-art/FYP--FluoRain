@@ -1,7 +1,9 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { AlertCircle, Users, Lock, HelpCircle, Footprints, ShieldAlert, BookOpen, Quote } from 'lucide-react';
 
 export default function ProblemSection() {
+  const { t: translate } = useLanguage();
   const [activeCard, setActiveCard] = useState(null);
 
   const problems = [
@@ -55,18 +57,18 @@ export default function ProblemSection() {
         
         <div className="max-w-3xl mb-12">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0F2942] tracking-tight mb-4">
-            The Problem
+            {translate("The Problem")}
           </h2>
           <p className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">
-            Mental health support can be difficult to approach in Nepal
+            {translate("Mental health support can be difficult to approach in Nepal")}
           </p>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            For many people, the biggest challenge is not only finding a professional — it is feeling comfortable enough to take the first step.
+            {translate("For many people, the biggest challenge is not only finding a professional — it is feeling comfortable enough to take the first step.")}
           </p>
           
           <div className="mt-8 flex items-center gap-3">
             <span className="text-sm font-bold text-sky-700 uppercase tracking-widest">
-              Why the first step feels hard
+              {translate("Why the first step feels hard")}
             </span>
             <div className="flex-1 h-px bg-sky-100"></div>
           </div>
@@ -97,7 +99,7 @@ export default function ProblemSection() {
 
                   <div className="flex-1">
                     <h3 className="text-lg font-bold text-[#0F2942] mb-2 flex items-center justify-between">
-                      <span>{item.title}</span>
+                      <span>{translate(item.title)}</span>
                       <Icon className="w-4 h-4 text-sky-500" />
                     </h3>
                     <p className="text-sm text-slate-600 leading-relaxed">
@@ -110,12 +112,12 @@ export default function ProblemSection() {
                         <Quote className="w-3 h-3 text-sky-400" />
                         {isSelected ? 'Hide Ground Reality' : 'View Nepal Ground Reality'}
                       </span>
-                      <span className="text-slate-400">Click to {isSelected ? 'collapse' : 'read'}</span>
+                      <span className="text-slate-400">{translate("Click to")}{' '}{translate(isSelected ? 'collapse' : 'read')}</span>
                     </div>
 
                     {isSelected && (
                       <div className="mt-3 p-3.5 bg-white rounded-xl border border-sky-200 text-xs text-slate-700 leading-relaxed shadow-2xs">
-                        <p className="font-bold text-[#0F2942] mb-1">In the Nepali Community:</p>
+                        <p className="font-bold text-[#0F2942] mb-1">{translate("In the Nepali Community:")}</p>
                         {item.nepalContext}
                       </div>
                     )}
@@ -130,13 +132,13 @@ export default function ProblemSection() {
         {/* Bottom synthesis note */}
         <div className="mt-10 bg-[#F0F8FF] rounded-2xl p-6 border border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-sm text-slate-700">
-            <strong className="text-[#0F2942] font-bold">Conclusion:</strong> A clinical directory alone cannot solve mental health in Nepal without first solving <span className="text-sky-600 font-bold">stigma, fear, and guidance</span>.
+            <strong className="text-[#0F2942] font-bold">{translate("Conclusion:")}</strong>{' '}{translate("A clinical directory alone cannot solve mental health in Nepal without first solving")}{' '}<span className="text-sky-600 font-bold">{translate("stigma, fear, and guidance")}</span>.
           </div>
           <a
             href="#solution-journey"
             className="text-xs font-bold text-sky-600 hover:text-sky-800 whitespace-nowrap underline"
           >
-            See how FluoRain bridges this gap ↓
+            {translate("See how FluoRain bridges this gap ↓")}
           </a>
         </div>
 

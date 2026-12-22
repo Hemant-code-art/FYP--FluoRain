@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { 
   X, 
@@ -13,6 +14,7 @@ import {
 import { useApp } from '../context/AppContext';
 
 export default function EsewaModal() {
+  const { t: translate } = useLanguage();
   const { isEsewaOpen, setIsEsewaOpen, pendingBookingData, completeEsewaPayment } = useApp();
 
   const [paymentTab, setPaymentTab] = useState('login'); // 'login' or 'qr'
@@ -44,7 +46,7 @@ export default function EsewaModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="esewa-heading" className="fluo-payment relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-200 flex flex-col">
         
         {/* eSewa Branded Top Header */}
         <div className="bg-[#60bb46] px-6 py-4 text-white flex items-center justify-between">
@@ -53,16 +55,17 @@ export default function EsewaModal() {
               e
             </div>
             <div>
-              <h3 className="font-extrabold text-base tracking-tight leading-tight">
-                eSewa Payment Gateway
+              <h3 id="esewa-heading" className="font-extrabold text-base tracking-tight leading-tight">
+                {translate("eSewa Payment Gateway")}
               </h3>
               <p className="text-[11px] text-green-100 font-medium">
-                Nepal's First Digital Wallet & Payment Gateway
+                {translate("Simulation · no real payment")}
               </p>
             </div>
           </div>
 
           <button
+            aria-label={translate("Close payment")}
             onClick={() => setIsEsewaOpen(false)}
             className="text-white/80 hover:text-white p-1 rounded-lg"
           >
@@ -73,13 +76,13 @@ export default function EsewaModal() {
         {/* Order Summary Strip */}
         <div className="bg-slate-50 border-b border-slate-200/80 px-6 py-3.5 flex items-center justify-between text-xs">
           <div>
-            <div className="text-slate-400 font-medium">Merchant: FluoRain Nepal</div>
+            <div className="text-slate-400 font-medium">{translate("Merchant: FluoRain Nepal")}</div>
             <div className="font-bold text-slate-800 truncate max-w-[200px]">
               {pendingBookingData.therapist.name} ({pendingBookingData.selectedMode})
             </div>
           </div>
           <div className="text-right">
-            <div className="text-slate-400 font-medium">Amount to Pay</div>
+            <div className="text-slate-400 font-medium">{translate("Amount to Pay")}</div>
             <div className="text-base font-extrabold text-[#60bb46]">
               Rs. {pendingBookingData.therapist.feeNpr.toLocaleString()} <span className="text-[10px] text-slate-500">NPR</span>
             </div>
@@ -94,12 +97,12 @@ export default function EsewaModal() {
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto animate-bounce">
                 <CheckCircle className="w-10 h-10" />
               </div>
-              <h4 className="text-xl font-black text-slate-900">Payment Successful!</h4>
+              <h4 className="text-xl font-black text-slate-900">{translate("Payment Successful!")}</h4>
               <p className="text-xs text-slate-600">
-                Transaction Reference: <strong className="text-slate-900 font-mono">{txnRef}</strong>
+                {translate("Transaction Reference:")}{' '}<strong className="text-slate-900 font-mono">{txnRef}</strong>
               </p>
               <div className="text-xs text-emerald-700 bg-emerald-50 py-2 rounded-xl border border-emerald-200">
-                Confirming appointment and notifying counselor...
+                {translate("Confirming appointment and notifying counselor...")}
               </div>
             </div>
           ) : (
@@ -116,7 +119,7 @@ export default function EsewaModal() {
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
-                  <span>eSewa ID & MPIN</span>
+                  <span>{translate("eSewa ID & MPIN")}</span>
                 </button>
                 <button
                   type="button"
@@ -128,7 +131,7 @@ export default function EsewaModal() {
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
-                  <span>Scan eSewa QR</span>
+                  <span>{translate("Scan eSewa QR")}</span>
                 </button>
               </div>
 
@@ -137,7 +140,7 @@ export default function EsewaModal() {
                 <form onSubmit={handleSimulatePayment} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      eSewa Mobile Number / ID
+                      {translate("eSewa Mobile Number / ID")}
                     </label>
                     <input
                       type="text"
@@ -151,22 +154,22 @@ export default function EsewaModal() {
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      eSewa Password / MPIN
+                      {translate("eSewa Password / MPIN")}
                     </label>
                     <input
                       type="password"
                       required
                       value={esewaPass}
                       onChange={(e) => setEsewaPass(e.target.value)}
-                      placeholder="Enter MPIN"
+                      placeholder={translate("Enter MPIN")}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#60bb46]/40"
                     />
                   </div>
 
                   {/* Sandbox test credentials shortcut */}
                   <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
-                    <span>Demo Test Wallet: <strong>9841234567</strong></span>
-                    <span className="text-emerald-700 font-bold">Auto-ready</span>
+                    <span>{translate("Demo Test Wallet:")}{' '}<strong>9841234567</strong></span>
+                    <span className="text-emerald-700 font-bold">{translate("Auto-ready")}</span>
                   </div>
 
                   <button
@@ -177,11 +180,11 @@ export default function EsewaModal() {
                     {isProcessing ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Verifying with eSewa API...</span>
+                        <span>{translate("Verifying with eSewa API...")}</span>
                       </>
                     ) : (
                       <>
-                        <span>Confirm & Pay Rs. {pendingBookingData.therapist.feeNpr}</span>
+                        <span>{translate("Confirm & Pay Rs.")}{' '}{pendingBookingData.therapist.feeNpr}</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

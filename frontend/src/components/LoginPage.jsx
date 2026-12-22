@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
@@ -9,16 +10,14 @@ import {
   Eye, 
   EyeOff, 
   ArrowRight, 
-  ArrowLeft, 
   AlertCircle, 
-  Shield, 
   FileBadge,
-  Sparkles
 } from 'lucide-react';
 
 export default function LoginPage() {
+  const { t: translate } = useLanguage();
   const { login, register } = useAuth();
-  const { setCurrentView, showToast } = useApp();
+  const { bookingAfterSignIn, resumeBooking, showToast } = useApp();
 
   // Role selection: ONLY 'patient' | 'doctor'
   const [selectedRole, setSelectedRole] = useState('patient');
@@ -46,7 +45,6 @@ export default function LoginPage() {
   const handleRoleChange = (role) => {
     setSelectedRole(role);
     setErrorMsg('');
-    setIsSignUp(false);
     setEmail('');
     setPassword('');
   };
@@ -86,7 +84,7 @@ export default function LoginPage() {
 
         if (res.success) {
           showToast(`Account created! Welcome, ${res.user.fullName}`);
-          setCurrentView(res.targetDashboard);
+          resumeBooking(res.user, res.targetDashboard);
         } else {
           setErrorMsg(res.error || 'Failed to create account.');
         }
@@ -95,7 +93,7 @@ export default function LoginPage() {
         const res = await login(email, password, selectedRole);
         if (res.success) {
           showToast(`Welcome back, ${res.user.fullName}`);
-          setCurrentView(res.targetDashboard);
+          resumeBooking(res.user, res.targetDashboard);
         } else {
           setErrorMsg(res.error || 'Authentication failed. Please check your email and password.');
         }
@@ -108,46 +106,40 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#F0F8FF] flex items-center justify-center">
-      <div className="max-w-xl w-full space-y-6">
-        
-        {/* Top Return Button */}
-        <div className="flex items-center justify-between">
-          <button
-            onClick={() => setCurrentView('landing')}
-            className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 hover:text-sky-900 bg-white px-3.5 py-2 rounded-xl border border-sky-200 shadow-2xs hover:bg-sky-50 transition"
-          >
-            <ArrowLeft className="w-4 h-4 text-sky-600" />
-            <span>Return to FluoRain Website</span>
-          </button>
-
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-            Protected Platform Access
-          </span>
-        </div>
-
-        {/* Main Card */}
-        <div className="bg-white rounded-3xl border border-sky-200/90 shadow-xl p-6 sm:p-10 space-y-6">
-          
-          {/* Header */}
-          <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 mb-1 shadow-2xs">
-              {selectedRole === 'patient' && <User className="w-6 h-6" />}
-              {selectedRole === 'doctor' && <Stethoscope className="w-6 h-6" />}
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight">
-              {isSignUp ? `Create ${selectedRole === 'doctor' ? 'Doctor' : 'Patient'} Account` : 'Sign In'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Access your personalized mental health workspace on FluoRain
-            </p>
+    <div className="fluo-auth-layout">
+      <aside className="fluo-auth-intro">
+        <h2>{isSignUp ? translate("Start at your own pace.") : translate("Welcome back to a calmer space")}</h2>
+        <p>{translate("Sign in or create a FluoRain account to join Chautari (")}<span lang="ne">चौतारी</span>{translate("), save reflections, or book a counselor.")}</p>
+        {bookingAfterSignIn && (
+          <div className="auth-booking-notice">
+            <strong>{translate("Returning to your booking")}</strong>
+            <p>{translate("Sign in as a patient to continue booking with")}{' '}{bookingAfterSignIn.name}.</p>
           </div>
+        )}
+        <div className="auth-role-note">
+          <strong>{translate("Where your account takes you")}</strong>
+          <p><b>{translate("Patient accounts")}</b>{' '}{translate("open consultations, daily check-ins, Chautari activity, and privacy controls.")}</p>
+          <p><b>{translate("Doctor accounts")}</b>{' '}{translate("open the doctor workspace for profiles, appointments, and clinical records.")}</p>
+        </div>
+      </aside>
+      <div className="fluo-auth-form w-full space-y-4">
 
-          {/* 2 Role Selection Tabs: Patient & Doctor */}
-          <div className="grid grid-cols-2 gap-2 p-1.5 bg-sky-50/80 rounded-2xl border border-sky-100">
+        <div className="auth-panel bg-white rounded-xl border border-sky-200 p-5 sm:p-8 space-y-5">
+          <h1 className="sr-only">{isSignUp ? translate("Create an account") : translate("Sign In")}</h1>
+          <div className="auth-mode" role="group" aria-label={translate("Account action")}>
+            {[['Sign In', false], ['Sign Up', true]].map(([label, registerMode]) => (
+              <button key={label} type="button" aria-pressed={isSignUp === registerMode} disabled={loading} onClick={() => {
+                setIsSignUp(registerMode);
+                setErrorMsg('');
+              }}>{translate(label)}</button>
+            ))}
+          </div>
+          <p className="text-sm font-semibold">{translate("Account role")}</p>
+          <div className="auth-role-options grid grid-cols-2 gap-3">
             {/* Patient Option */}
             <button
               type="button"
+              aria-pressed={selectedRole === "patient"}
               onClick={() => handleRoleChange('patient')}
               className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${
                 selectedRole === 'patient'
@@ -156,12 +148,13 @@ export default function LoginPage() {
               }`}
             >
               <User className="w-4 h-4 text-sky-500" />
-              <span>Patient Account</span>
+              <span>{translate("Patient Account")}</span>
             </button>
 
             {/* Doctor Option */}
             <button
               type="button"
+              aria-pressed={selectedRole === "doctor"}
               onClick={() => handleRoleChange('doctor')}
               className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${
                 selectedRole === 'doctor'
@@ -170,44 +163,21 @@ export default function LoginPage() {
               }`}
             >
               <Stethoscope className="w-4 h-4 text-sky-500" />
-              <span>Doctor / Counselor</span>
+              <span>{translate("Doctor / Counselor")}</span>
             </button>
           </div>
-
-          {/* Role Explanatory Banner */}
-          {selectedRole === 'doctor' ? (
-            <div className="p-3.5 bg-sky-50/80 border border-sky-200 rounded-2xl text-xs text-sky-900 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-sky-800">
-                <FileBadge className="w-4 h-4 text-sky-600 shrink-0" />
-                <span>NMC / NPA Registered Practitioner Workspace</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                Licensed psychologists and counselors manage telehealth appointments, clinical session notes, and eSewa balances.
-              </p>
-            </div>
-          ) : (
-            <div className="p-3.5 bg-sky-50/80 border border-sky-200 rounded-2xl text-xs text-sky-900 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-sky-800">
-                <User className="w-4 h-4 text-sky-600 shrink-0" />
-                <span>Confidential Patient Workspace</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                Manage consultations, log daily mood check-ins, join Chautari peer discussions, and access encrypted video sessions.
-              </p>
-            </div>
-          )}
 
           {/* Error Message */}
           {errorMsg && (
             <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 flex items-start gap-2.5 animate-fade-in">
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
+              <span>{translate(errorMsg)}</span>
             </div>
           )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            
+
             {/* Full Name (Sign Up only) */}
             {isSignUp && (
               <div className="space-y-1.5">
@@ -229,20 +199,20 @@ export default function LoginPage() {
             )}
 
             {isSignUp && <div className="grid gap-4 sm:grid-cols-2">
-              <label className="space-y-1.5 text-xs font-bold text-slate-700">Phone number
+              <label className="space-y-1.5 text-xs font-bold text-slate-700">{translate("Phone number")}
                 <input type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+977 98XXXXXXXX" className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
               </label>
-              <label className="space-y-1.5 text-xs font-bold text-slate-700">Age
-                <input type="number" required min="13" max="120" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Your age" className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <label className="space-y-1.5 text-xs font-bold text-slate-700">{translate("Age")}
+                <input type="number" required min="13" max="120" value={age} onChange={(e) => setAge(e.target.value)} placeholder={translate("Your age")} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
               </label>
-              <label className="space-y-1.5 text-xs font-bold text-slate-700">Sex
-                <select required value={sex} onChange={(e) => setSex(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select>
+              <label className="space-y-1.5 text-xs font-bold text-slate-700">{translate("Sex")}
+                <select required value={sex} onChange={(e) => setSex(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"><option value="">{translate("Select")}</option><option value={"Female"}>{translate("Female")}</option><option value={"Male"}>{translate("Male")}</option><option value={"Other"}>{translate("Other")}</option><option value={"Prefer not to say"}>{translate("Prefer not to say")}</option></select>
               </label>
-              {selectedRole === 'doctor' && <label className="space-y-1.5 text-xs font-bold text-slate-700">Professional type
-                <select required value={professionalType} onChange={(e) => setProfessionalType(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"><option value="">Select your profession</option><option>Psychiatrist</option><option>Clinical Psychologist</option><option>Counseling Psychologist</option><option>Mental Health Counselor</option><option>Other licensed mental health professional</option></select>
+              {selectedRole === 'doctor' && <label className="space-y-1.5 text-xs font-bold text-slate-700">{translate("Professional type")}
+                <select required value={professionalType} onChange={(e) => setProfessionalType(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"><option value="">{translate("Select your profession")}</option><option value={"Psychiatrist"}>{translate("Psychiatrist")}</option><option value={"Clinical Psychologist"}>{translate("Clinical Psychologist")}</option><option value={"Counseling Psychologist"}>{translate("Counseling Psychologist")}</option><option value={"Mental Health Counselor"}>{translate("Mental Health Counselor")}</option><option value={"Other licensed mental health professional"}>{translate("Other licensed mental health professional")}</option></select>
               </label>}
-              <label className="space-y-1.5 text-xs font-bold text-slate-700 sm:col-span-2">Address
-                <textarea required rows="2" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city, district" className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <label className="space-y-1.5 text-xs font-bold text-slate-700 sm:col-span-2">{translate("Address")}
+                <textarea required rows="2" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={translate("Street, city, district")} className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
               </label>
             </div>}
 
@@ -250,7 +220,7 @@ export default function LoginPage() {
             {isSignUp && selectedRole === 'doctor' && (
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">
-                  Nepal Medical / Psychologists Council License (NMC / NPA)
+                  {translate("Nepal Medical / Psychologists Council License (NMC / NPA)")}
                 </label>
                 <div className="relative">
                   <FileBadge className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -269,7 +239,7 @@ export default function LoginPage() {
             {/* Email Field */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">
-                Email Address
+                {translate("Email Address")}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -287,7 +257,7 @@ export default function LoginPage() {
             {/* Password Field */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">
-                Password
+                {translate("Password")}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -296,7 +266,7 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your confidential password"
+                  placeholder={translate("Enter your confidential password")}
                   className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white transition"
                 />
                 <button
@@ -317,40 +287,19 @@ export default function LoginPage() {
             >
               <span>
                 {loading 
-                  ? 'Authenticating...' 
+                  ? translate("Authenticating...")
                   : isSignUp 
                     ? `Register as ${selectedRole === 'doctor' ? 'Doctor' : 'Patient'}` 
-                    : 'Sign In'}
+                    : translate("Sign In & Continue")}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          {/* Sign In vs Sign Up Toggle */}
-          <div className="text-center pt-2 border-t border-sky-100">
-            <p className="text-xs text-slate-500">
-              {isSignUp ? 'Already registered?' : `Don't have a ${selectedRole} account yet?`}
-              {' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSignUp(!isSignUp);
-                  setErrorMsg('');
-                }}
-                className="font-bold text-sky-600 hover:text-sky-800 hover:underline transition"
-              >
-                {isSignUp ? 'Sign In here' : `Create ${selectedRole} Account`}
-              </button>
-            </p>
-          </div>
 
         </div>
 
-        {/* Footer Note */}
-        <div className="text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-sky-500" />
-          <span>Encrypted Session Storage • Compliant with Nepal Health Data Standards</span>
-        </div>
+
 
       </div>
     </div>

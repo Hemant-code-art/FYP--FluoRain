@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import mongoose from 'mongoose';
-import { User, Appointment, Post } from '../database/models.js';
+import { User, Appointment, Post, Report, ClinicalNote } from '../database/models.js';
 import { connectDatabase } from '../database/connect.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -58,6 +58,7 @@ const publicUser = (user) => {
   const plain = user?.toObject ? user.toObject() : { ...user };
   delete plain.passwordHash;
   delete plain.__v;
+  plain.id = plain._id.toString();
   return plain;
 };
 
@@ -227,6 +228,76 @@ app.patch('/api/admin/users/:id/status', requireAuth, async (req, res) => {
   res.json({ user: { ...updated, id: target._id.toString() } });
 });
 
+const publicClinicalNote = (record) => {
+  const plain = record.toObject ? record.toObject() : record;
+  return {
+    ...plain, id: plain._id.toString(), therapistId: plain.clinicianId.toString(),
+    appointmentId: plain.appointmentId.toString(), patientId: plain.patientId.toString(),
+    summary: plain.note, nextStep: plain.followUp || '',
+    date: new Date(plain.createdAt).toLocaleDateString('en-GB')
+  };
+};
+
+app.get('/api/clinical-notes', requireAuth, async (req, res) => {
+  if (req.authUser.role !== 'doctor') return res.status(403).json({ error: 'Doctor access is required.' });
+  try {
+    const records = await ClinicalNote.find({ clinicianId: req.authUser._id }).sort({ createdAt: -1 }).lean();
+    res.json(records.map(publicClinicalNote));
+  } catch {
+    res.status(500).json({ error: 'Could not load clinical records.' });
+  }
+});
+
+app.post('/api/clinical-notes', requireAuth, async (req, res) => {
+  if (req.authUser.role !== 'doctor') return res.status(403).json({ error: 'Doctor access is required.' });
+  const { appointmentId, summary, homework = '', nextStep = '', sourceId } = req.body;
+  if (!mongoose.isObjectIdOrHexString(appointmentId) || typeof summary !== 'string' || !summary.trim() || summary.length > 10000 ||
+      typeof homework !== 'string' || homework.length > 3000 || typeof nextStep !== 'string' || nextStep.length > 1000 ||
+      typeof sourceId !== 'string' || !sourceId.trim() || sourceId.length > 100) {
+    return res.status(400).json({ error: 'Select a patient session and enter a clinical note within the allowed lengths.' });
+  }
+  try {
+    const appointment = await Appointment.findOne({ _id: appointmentId, therapistId: req.authUser._id.toString() });
+    if (!appointment) return res.status(403).json({ error: 'You can only save notes for your own patient sessions.' });
+    const record = await ClinicalNote.findOneAndUpdate(
+      { clinicianId: req.authUser._id, sourceId },
+      { $setOnInsert: {
+        appointmentId: appointment._id, patientId: appointment.patientId,
+        clinicianId: req.authUser._id, clientName: appointment.clientName,
+        note: summary.trim(), homework: homework.trim(), followUp: nextStep.trim(), sourceId
+      } },
+      { upsert: true, new: true, runValidators: true }
+    );
+    res.status(201).json(publicClinicalNote(record));
+  } catch (error) {
+    if (error.code === 11000) {
+      const record = await ClinicalNote.findOne({ clinicianId: req.authUser._id, sourceId });
+      if (record) return res.json(publicClinicalNote(record));
+    }
+    res.status(500).json({ error: 'Could not save the clinical note. Please try again.' });
+  }
+});
+
+const publicAppointment = (appointment) => {
+  const plain = appointment.toObject ? appointment.toObject() : appointment;
+  return { ...plain, id: plain._id.toString(), patientId: plain.patientId.toString() };
+};
+
+app.get('/api/appointments', requireAuth, async (req, res) => {
+  try {
+    const userId = req.authUser._id;
+    const query = req.authUser.role === 'patient'
+      ? { patientId: userId }
+      : req.authUser.role === 'doctor'
+        ? { therapistId: userId.toString() }
+        : {};
+    const appointments = await Appointment.find(query).sort({ date: 1, timeSlot: 1 }).lean();
+    res.json(appointments.map(publicAppointment));
+  } catch {
+    res.status(500).json({ error: 'Could not load appointments. Please try again.' });
+  }
+});
+
 app.post('/api/appointments', requireAuth, async (req, res) => {
   if (req.authUser.role !== 'patient') {
     return res.status(403).json({ error: 'Only patient accounts can book appointments.' });
@@ -246,7 +317,6 @@ app.post('/api/appointments', requireAuth, async (req, res) => {
     bookingCode: `FR-${Math.floor(1000 + Math.random() * 9000)}`,
     patientId: req.authUser._id,
     clientName: clientDisplayName || req.authUser.anonymousAlias || req.authUser.fullName,
-    therapistId,
     therapistId: doctor._id.toString(),
     therapistName: doctor.fullName,
     therapistTitle: doctor.professionalType || doctor.title || '',
@@ -260,7 +330,7 @@ app.post('/api/appointments', requireAuth, async (req, res) => {
     paymentStatus: 'Paid via eSewa',
     paymentRef: paymentRef || '',
   });
-  res.status(201).json(appointment);
+  res.status(201).json(publicAppointment(appointment));
 });
 
 // Crisis triggers for Nepal mental health safety
@@ -357,30 +427,146 @@ app.post('/api/payment/esewa/verify', (req, res) => {
   });
 });
 
-// 4. Community Posts endpoints
-app.get('/api/posts', async (req, res) => {
-  const posts = await Post.find().sort({ createdAt: -1 }).lean();
-  res.json(posts);
-});
+const communityRoute = (handler) => async (req, res) => {
+  try {
+    await handler(req, res);
+  } catch {
+    res.status(500).json({ error: 'Chautari could not complete this request. Please try again.' });
+  }
+};
 
-app.post('/api/posts', requireAuth, async (req, res) => {
-  const { title, content, category, isAnonymous, authorAlias } = req.body;
-  const newPost = await Post.create({
+const entryDate = (date) => date ? new Date(date).toLocaleDateString('en-GB') : '';
+const publicPost = (post, userId) => {
+  const { _id, title, content, category, authorAlias, initials, isAnonymous, reactions, comments = [], reactionByUser } = post;
+  return {
+    id: _id.toString(), title, content, category, authorAlias, initials, isAnonymous,
+    reactions: reactions || { care: 0, hugs: 0, insightful: 0 },
+    userReacted: userId ? reactionByUser?.get?.(userId) ?? reactionByUser?.[userId] ?? null : null,
+    timeAgo: entryDate(post.createdAt),
+    commentsCount: comments.length,
+    comments: comments.map((comment) => ({
+      id: comment._id.toString(), text: comment.text, authorAlias: comment.authorAlias,
+      isAnonymous: comment.isAnonymous, initials: comment.initials, timeAgo: entryDate(comment.createdAt)
+    }))
+  };
+};
+
+const communityAuthor = (user, isAnonymous) => {
+  const authorAlias = isAnonymous ? user.anonymousAlias || 'Anonymous' : user.fullName;
+  return { authorAlias, isAnonymous, initials: authorAlias.slice(0, 2).toUpperCase() };
+};
+
+const validText = (value, max) => typeof value === 'string' && value.trim() && value.trim().length <= max;
+const activePost = (id) => ({ _id: id, removedAt: null });
+
+app.get('/api/posts', (req, res, next) => {
+  if (req.get('authorization')) return requireAuth(req, res, next);
+  next();
+}, communityRoute(async (req, res) => {
+  const posts = await Post.find({ removedAt: null }).sort({ createdAt: -1 }).lean();
+  res.json(posts.map((post) => publicPost(post, req.authUser?._id.toString())));
+}));
+
+app.post('/api/posts', requireAuth, communityRoute(async (req, res) => {
+  const { title, content, category, isAnonymous } = req.body;
+  if (!validText(title, 150) || !validText(content, 5000) || !validText(category, 80)) {
+    return res.status(400).json({ error: 'Enter a title, category and post within the allowed lengths.' });
+  }
+  const post = await Post.create({
     authorId: req.authUser._id,
-    title,
-    content,
-    category: category || "General Sharing",
-    isAnonymous: isAnonymous !== undefined ? isAnonymous : true,
-    authorAlias: isAnonymous ? (authorAlias || "AnonymousNepalese") : (authorAlias || "User"),
-    initials: isAnonymous ? "AN" : "US",
-    timeAgo: "Just now",
-    reactions: { care: 1, hugs: 0, insightful: 0 },
-    commentsCount: 0
+    ...communityAuthor(req.authUser, isAnonymous !== false),
+    title: title.trim(), content: content.trim(), category: category.trim()
   });
-  res.status(201).json(newPost);
-});
+  res.status(201).json(publicPost(post, req.authUser._id.toString()));
+}));
+
+app.post('/api/posts/:id/comments', requireAuth, communityRoute(async (req, res) => {
+  const { text, isAnonymous } = req.body;
+  if (!mongoose.isObjectIdOrHexString(req.params.id) || !validText(text, 2000)) {
+    return res.status(400).json({ error: 'Enter a reply of up to 2,000 characters.' });
+  }
+  const post = await Post.findOneAndUpdate(activePost(req.params.id), {
+    $push: { comments: { ...communityAuthor(req.authUser, isAnonymous !== false), text: text.trim(), createdAt: new Date() } },
+    $inc: { commentsCount: 1, __v: 1 }
+  }, { new: true });
+  if (!post) return res.status(404).json({ error: 'This post is no longer available.' });
+  res.status(201).json(publicPost(post, req.authUser._id.toString()));
+}));
+
+app.post('/api/posts/:id/reactions', requireAuth, communityRoute(async (req, res) => {
+  const { reaction } = req.body;
+  if (!mongoose.isObjectIdOrHexString(req.params.id) || !['care', 'hugs', 'insightful'].includes(reaction)) {
+    return res.status(400).json({ error: 'Choose a valid reaction.' });
+  }
+  const userId = req.authUser._id.toString();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const post = await Post.findOne(activePost(req.params.id));
+    if (!post) return res.status(404).json({ error: 'This post is no longer available.' });
+    const previous = post.reactionByUser.get(userId);
+    if (previous) post.reactions[previous] = Math.max(0, post.reactions[previous] - 1);
+    if (previous === reaction) post.reactionByUser.delete(userId);
+    else {
+      post.reactionByUser.set(userId, reaction);
+      post.reactions[reaction]++;
+    }
+    try {
+      await post.save();
+      return res.json(publicPost(post, userId));
+    } catch (error) {
+      if (error.name !== 'VersionError') throw error;
+    }
+  }
+  res.status(409).json({ error: 'The post changed while reacting. Please try again.' });
+}));
+
+app.post('/api/posts/:id/reports', requireAuth, communityRoute(async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id) || !await Post.exists(activePost(req.params.id))) {
+    return res.status(404).json({ error: 'This post is no longer available.' });
+  }
+  const query = { postId: req.params.id, reporterId: req.authUser._id, status: 'open' };
+  try {
+    await Report.updateOne(query, { $setOnInsert: { ...query, reason: 'Flagged by peer user for review' } }, { upsert: true });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+  }
+  res.status(201).json({ success: true });
+}));
+
+const requireCommunityAdmin = (req, res, next) => {
+  if (req.authUser.role !== 'admin') return res.status(403).json({ error: 'Administrator access is required.' });
+  next();
+};
+
+app.get('/api/admin/reports', requireAuth, requireCommunityAdmin, communityRoute(async (req, res) => {
+  const reports = await Report.find({ status: 'open' }).sort({ createdAt: -1 })
+    .populate('postId', 'title removedAt').lean();
+  res.json(reports.filter((report) => report.postId && !report.postId.removedAt).map((report) => ({
+    id: report._id.toString(), postId: report.postId._id.toString(), postTitle: report.postId.title,
+    reportedBy: 'Community member', reason: report.reason, timestamp: entryDate(report.createdAt), status: 'Pending Review'
+  })));
+}));
+
+app.patch('/api/admin/reports/:id', requireAuth, requireCommunityAdmin, communityRoute(async (req, res) => {
+  const { action } = req.body;
+  if (!mongoose.isObjectIdOrHexString(req.params.id) || !['dismiss', 'remove-post'].includes(action)) {
+    return res.status(400).json({ error: 'Choose a valid moderation action.' });
+  }
+  const report = await Report.findById(req.params.id);
+  if (!report) return res.status(404).json({ error: 'This report is no longer available.' });
+  if (action === 'remove-post') {
+    await Post.updateOne(activePost(report.postId), { $set: { removedAt: new Date() }, $inc: { __v: 1 } });
+    await Report.updateMany({ postId: report.postId, status: 'open' }, { $set: { status: 'removed' } });
+  } else {
+    await Report.updateOne({ _id: report._id, status: 'open' }, { $set: { status: 'dismissed' } });
+  }
+  res.json({ postId: report.postId.toString() });
+}));
 
 // Start listening
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'This API route is unavailable. Restart the FluoRain backend to load the latest version.' });
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(distPath, 'index.html'));
 });
@@ -389,7 +575,7 @@ if (process.env.NODE_ENV !== 'test') {
   connectDatabase()
     .then(async () => {
       console.log(`Connected to MongoDB database: ${mongoose.connection.name}`);
-      await Promise.all([User.init(), Appointment.init(), Post.init()]);
+      await Promise.all([User.init(), Appointment.init(), Post.init(), Report.init(), ClinicalNote.init()]);
       await User.updateMany({ isActive: { $exists: false } }, { $set: { isActive: true } });
       await User.updateMany({ phone: { $exists: false } }, { $set: { phone: '+977 9800000000' } });
       await User.updateMany({ address: { $exists: false } }, { $set: { address: 'Kathmandu, Nepal' } });

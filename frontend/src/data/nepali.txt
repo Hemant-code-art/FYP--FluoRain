@@ -1,0 +1,560 @@
+Language|भाषा
+· Nepal Mental Well-being|· नेपालमा मानसिक स्वास्थ्य सहयोग
+A gentler place to begin|सुरु गर्न सहज ठाउँ
+Whether you want quiet peer reflection in Chautari (|साथीहरूसँग मनका कुरा साट्न चौतारी (
+), general guidance from Fluo AI, or a session with a Nepali counselor, you choose where to start.|), Fluo AI बाट सामान्य मार्गदर्शन वा नेपाली परामर्शदातासँग भेटघाटमध्ये तपाईं आफैँले सुरु गर्ने ठाउँ रोज्न सक्नुहुन्छ।
+Talk with Fluo AI|Fluo AI सँग कुरा गर्नुहोस्
+Explore counselors|परामर्शदाता खोज्नुहोस्
+Ways to find support|सहयोग पाउने तरिकाहरू
+Nepal · NPT|नेपाल · नेपाली समय
+Choose the kind of support that feels right for you.|आफूलाई उपयुक्त लाग्ने सहयोग रोज्नुहोस्।
+Alias-first Chautari privacy|चौतारीमा उपनाम प्रयोग गर्ने सुविधा
+Nepal-based counselors|नेपालका परामर्शदाताहरू
+Non-diagnostic AI guidance|निदान नगर्ने AI मार्गदर्शन
+Chautari (चौतारी) Peer Space|चौतारीमा साथीसँग संवाद
+Read quietly or share under an anonymous alias|चुपचाप पढ्नुहोस् वा उपनाममा आफ्नो कुरा लेख्नुहोस्
+Open feed|छलफल हेर्नुहोस्
+Fluo AI (फ्लुओ एआई)|Fluo AI (फ्लुओ एआई)
+General wellbeing guidance · Non-diagnostic|मानसिक स्वास्थ्यबारे सामान्य मार्गदर्शन · निदान होइन
+Ask now|अहिले सोध्नुहोस्
+Browse specialties, availability, and session fees|विशेषज्ञता, उपलब्ध समय र शुल्क हेर्नुहोस्
+View slots|उपलब्ध समय हेर्नुहोस्
+/ Services|/ सेवाहरू
+Support designed around privacy and pace|आफ्नै गतिमा र गोपनीयतासहित सहयोग
+Move between community conversations, guided reflection, and professional care in any order.|सामुदायिक संवाद, आत्मचिन्तन र व्यावसायिक सेवामध्ये आफूले चाहेको ठाउँबाट सुरु गर्नुहोस्।
+Professional support|व्यावसायिक सहयोग
+Verified counselors ready to listen|तपाईंको कुरा सुन्न तयार प्रमाणित परामर्शदाताहरू
+View counselor directory|परामर्शदाता सूची हेर्नुहोस्
+Visit the directory for current counselor availability.|परामर्शदाताको उपलब्धता जान्न सूची हेर्नुहोस्।
+How it works|कसरी काम गर्छ
+Begin in any order you choose|आफूलाई सहज लागेको ठाउँबाट सुरु गर्नुहोस्
+See how it works|कसरी काम गर्छ हेर्नुहोस्
+/ Community|/ समुदाय
+Recent in Chautari|चौतारीका हालका छलफल
+replies|जवाफहरू
+Visit Chautari|चौतारीमा जानुहोस्
+Guided reflection|मार्गदर्शित आत्मचिन्तन
+Meet Fluo AI|Fluo AI चिन्नुहोस्
+A starting point for reflection and general mental health questions. It does not diagnose or replace professional care.|आत्मचिन्तन र मानसिक स्वास्थ्यसम्बन्धी सामान्य प्रश्नहरू सोध्ने ठाउँ। यसले निदान गर्दैन र व्यावसायिक सेवाको विकल्प होइन।
+Chautari voices|चौतारीका आवाजहरू
+Community feedback will be shared here with permission.|अनुमति लिएर समुदायका प्रतिक्रिया यहाँ राखिनेछन्।
+Frequently asked questions|बारम्बार सोधिने प्रश्नहरू
+Take your next step at your own pace|आफ्नै गतिमा अर्को कदम चाल्नुहोस्
+Why FluoRain|FluoRain किन?
+Peer space|साथीहरूको ठाउँ
+Guidance|मार्गदर्शन
+Clinical care|व्यावसायिक सेवा
+Chautari Community|चौतारी समुदाय
+Read and join moderated community discussions. Participate under an alias or your public name.|सञ्चालित सामुदायिक छलफल पढ्नुहोस् र सहभागी हुनुहोस्। उपनाम वा सार्वजनिक नाम प्रयोग गर्न सक्नुहुन्छ।
+Explore Chautari|चौतारी हेर्नुहोस्
+Fluo AI Guidance|Fluo AI मार्गदर्शन
+Explore questions about stress, sleep, or support options with general, non-diagnostic guidance.|तनाव, निद्रा वा सहयोगका विकल्पहरूबारे सामान्य मार्गदर्शन लिनुहोस्।
+Try Fluo AI|Fluo AI प्रयोग गर्नुहोस्
+Verified Counselors|प्रमाणित परामर्शदाताहरू
+Browse professional profiles by specialty, location, or consultation mode. View fees in NPR.|विशेषज्ञता, स्थान वा परामर्शको माध्यमअनुसार प्रोफाइल र नेपाली रुपैयाँमा शुल्क हेर्नुहोस्।
+Browse directory|सूची हेर्नुहोस्
+Choose your privacy|गोपनीयताको विकल्प रोज्नुहोस्
+Use an anonymous alias or your public profile in Chautari.|चौतारीमा उपनाम वा सार्वजनिक प्रोफाइल प्रयोग गर्नुहोस्।
+Read peer conversations or share your own experience.|साथीहरूको कुरा पढ्नुहोस् वा आफ्नो अनुभव बाँड्नुहोस्।
+Get general guidance|सामान्य मार्गदर्शन लिनुहोस्
+Ask Fluo AI a question when you want a starting point.|सुरु गर्न कहाँबाट थाल्ने भनेर Fluo AI लाई सोध्नुहोस्।
+Connect when ready|तयार भएपछि सम्पर्क गर्नुहोस्
+Browse counselors and choose an available consultation.|परामर्शदाताहरू हेर्नुहोस् र उपलब्ध समय रोज्नुहोस्।
+Do I need an account to get started?|सुरु गर्न खाता चाहिन्छ?
+You can browse public information, Chautari, and the counselor directory. Sign in as a patient to book a consultation.|सार्वजनिक जानकारी, चौतारी र परामर्शदाता सूची हेर्न सक्नुहुन्छ। भेटघाट बुक गर्न सेवाग्राहीका रूपमा साइन इन गर्नुहोस्।
+Can I use an alias in Chautari?|के चौतारीमा उपनाम प्रयोग गर्न सकिन्छ?
+Yes. Choose to post anonymously or use your public name before sharing. Avoid putting identifying details in posts.|सकिन्छ। पोस्ट गर्नुअघि उपनाम वा सार्वजनिक नाम रोज्नुहोस्। पहिचान खुल्ने विवरण पोस्टमा नराख्नुहोस्।
+Can Fluo AI diagnose a condition?|के Fluo AI ले मानसिक स्वास्थ्य अवस्थाको निदान गर्छ?
+No. Fluo AI offers general guidance and does not replace care from a qualified professional.|गर्दैन। Fluo AI ले सामान्य मार्गदर्शन दिन्छ र योग्य स्वास्थ्यकर्मीको सेवाको विकल्प होइन।
+Will the eSewa flow charge me?|के eSewa बाट पैसा काटिन्छ?
+The current eSewa flow is a simulation. It does not process a real payment.|हालको eSewa प्रक्रिया अभ्यासका लागि हो। वास्तविक भुक्तानी हुँदैन।
+Discussions are temporarily unavailable here.|छलफलहरू हाल उपलब्ध छैनन्।
+Visit Chautari to explore peer conversations.|साथीहरूको छलफल हेर्न चौतारीमा जानुहोस्।
+· Counselors Directory|· परामर्शदाता सूची
+Explore Counselors|परामर्शदाता खोज्नुहोस्
+Find psychologists and counselors across Nepal by specialty, location, and consultation mode.|विशेषज्ञता, स्थान र परामर्शको माध्यमअनुसार नेपालका मनोविद् र परामर्शदाता खोज्नुहोस्।
+Search by name or specialty|नाम वा विशेषज्ञताले खोज्नुहोस्
+Consultation mode|परामर्शको माध्यम
+All consultation modes|सबै परामर्श माध्यम
+Location|स्थान
+All locations|सबै स्थान
+Specialties|विशेषज्ञता
+Clear filters|फिल्टर हटाउनुहोस्
+All specialties|सबै विशेषज्ञता
+Academic Stress|पढाइको तनाव
+Anxiety & Panic|चिन्ता र आत्तिने समस्या
+Career Uncertainty|करिअरको अनिश्चितता
+Nepali Youth Pressures|नेपाली युवामाथिको दबाब
+Depression|अवसाद
+Relationship & Heartbreak|सम्बन्ध र मन टुट्ने पीडा
+Video Call|भिडियो कल
+Voice Call|अडियो कल
+In-Person Clinic|क्लिनिकमा प्रत्यक्ष भेट
+Verified|प्रमाणित
+Verification pending|प्रमाणीकरण बाँकी
+Schedule incomplete|समयतालिका अपूर्ण
+Fee not set|शुल्क तोकिएको छैन
+Book session|सत्र बुक गर्नुहोस्
+Not ready yet|अहिले उपलब्ध छैन
+No counselors match these filters.|यी फिल्टरसँग मेल खाने परामर्शदाता भेटिएनन्।
+No counselor profiles are available yet.|अहिलेसम्म परामर्शदाताको प्रोफाइल उपलब्ध छैन।
+Start at your own pace.|आफ्नै गतिमा सुरु गर्नुहोस्।
+Welcome back to a calmer space|शान्त ठाउँमा फेरि स्वागत छ
+Sign in or create a FluoRain account to join Chautari (|चौतारीमा सहभागी हुन FluoRain मा साइन इन गर्नुहोस् (
+), save reflections, or book a counselor.|), आफ्ना अनुभूति लेख्नुहोस् वा परामर्श बुक गर्नुहोस्।
+Returning to your booking|आफ्नो बुकिङमा फर्कनुहोस्
+Sign in as a patient to continue booking with|बुकिङ जारी राख्न सेवाग्राहीका रूपमा साइन इन गर्नुहोस्।
+Where your account takes you|खाताअनुसार उपलब्ध सुविधाहरू
+Patient accounts|सेवाग्राही खाता
+open consultations, daily check-ins, Chautari activity, and privacy controls.|परामर्श, दैनिक मनस्थिति, चौतारी गतिविधि र गोपनीयता विकल्प खोल्छ।
+Doctor accounts|चिकित्सक खाता
+open the doctor workspace for profiles, appointments, and clinical records.|प्रोफाइल, भेटघाट र परामर्श अभिलेख व्यवस्थापन गर्न सकिन्छ।
+Sign In|साइन इन
+Sign Up|खाता बनाउनुहोस्
+Create an account|खाता बनाउनुहोस्
+Sign In & Continue|साइन इन गरी अघि बढ्नुहोस्
+Account action|खाता कार्य
+Account role|खाताको भूमिका
+Patient Account|सेवाग्राही खाता
+Doctor / Counselor|चिकित्सक / परामर्शदाता
+Full Name|पूरा नाम
+Phone number|फोन नम्बर
+Age|उमेर
+Your age|तपाईंको उमेर
+Sex|लिङ्ग
+Select|छान्नुहोस्
+Female|महिला
+Male|पुरुष
+Other|अन्य
+Prefer not to say|खुलाउन चाहन्न
+Professional type|पेशाको प्रकार
+Select your profession|आफ्नो पेशा छान्नुहोस्
+Psychiatrist|मनोचिकित्सक
+Clinical Psychologist|क्लिनिकल मनोविद्
+Counseling Psychologist|परामर्श मनोविद्
+Mental Health Counselor|मानसिक स्वास्थ्य परामर्शदाता
+Other licensed mental health professional|अन्य इजाजतप्राप्त मानसिक स्वास्थ्यकर्मी
+Address|ठेगाना
+Street, city, district|सडक, सहर, जिल्ला
+Nepal Medical / Psychologists Council License (NMC / NPA)|नेपाल मेडिकल काउन्सिल वा मनोविज्ञान सङ्घको इजाजतपत्र (NMC / NPA)
+Email Address|इमेल ठेगाना
+Password|पासवर्ड
+Enter your confidential password|आफ्नो पासवर्ड लेख्नुहोस्
+Authenticating...|खाता जाँच हुँदैछ…
+A Nepal-focused space to explore mental well-being, find peer support in Chautari, and learn about professional care.|मानसिक स्वास्थ्यबारे बुझ्न, चौतारीमा साथीहरूको सहयोग पाउन र व्यावसायिक सेवाबारे जान्न नेपालमा केन्द्रित ठाउँ।
+For your better mental health, go with the Fluo.|राम्रो मानसिक स्वास्थ्यका लागि Fluo सँग अघि बढ्नुहोस्।
+Footer navigation|तल्लो नेभिगेसन
+Explore|खोज्नुहोस्
+Urgent support in Nepal|नेपालमा तत्काल सहयोग
+National Suicide Prevention Helpline|राष्ट्रिय आत्महत्या रोकथाम हेल्पलाइन
+1166 · 24/7 toll-free|११६६ · चौबीसै घण्टा निःशुल्क
+TPO Nepal support|टीपीओ नेपालको सहयोग
+FluoRain’s chatbot offers general information only. It does not diagnose or replace professional care. The eSewa flow shown in this project is a simulation.|FluoRain च्याटबटले सामान्य जानकारी मात्र दिन्छ। यसले निदान गर्दैन र व्यावसायिक सेवाको विकल्प होइन। यस परियोजनामा eSewa प्रक्रिया अभ्यासका लागि हो।
+FluoRain Nepal|FluoRain नेपाल
+Back to top|माथि फर्कनुहोस्
+Crisis Support in Nepal:|नेपालमा सङ्कट सहयोग:
+If you or someone you know is in acute distress, call National Helpline|तपाईं वा तपाईंले चिनेको कोही गम्भीर सङ्कटमा हुनुहुन्छ भने राष्ट्रिय हेल्पलाइनमा फोन गर्नुहोस्
+1166 (24/7 Toll-Free)|११६६ (चौबीसै घण्टा निःशुल्क)
+or TPO Nepal at|वा टीपीओ नेपालमा फोन गर्नुहोस्
+All Nepal Helplines|नेपालका सबै हेल्पलाइन
+Dismiss banner|सूचना बन्द गर्नुहोस्
+FluoRain is an early-stage supportive platform and is not an emergency crisis intervention service.|FluoRain सहयोगका लागि प्रारम्भिक चरणको मञ्च हो। यो आकस्मिक सङ्कट सेवा होइन।
+Chautari|चौतारी
+Shared experience and safer discussion. Share what you're holding inside without fear of judgment.|साझा अनुभव र सुरक्षित छलफल। आलोचनाको डरबिना मनमा लागेको कुरा बाँड्नुहोस्।
+Share Your Experience|आफ्नो अनुभव बाँड्नुहोस्
+Anonymous|अज्ञात
+Public Member|सार्वजनिक सदस्य
+Send empathy|सहानुभूति पठाउनुहोस्
+You're not alone|तपाईं एक्लै हुनुहुन्न
+Send support|सहयोग पठाउनुहोस्
+Support|सहयोग
+Insightful discussion|विचारपूर्ण छलफल
+Responses|प्रतिक्रिया
+Report harmful content|हानिकारक सामग्री रिपोर्ट गर्नुहोस्
+No replies yet. Be the first to leave a word of encouragement.|अहिलेसम्म जवाफ छैन। हौसलाको पहिलो सन्देश लेख्नुहोस्।
+Share with the Chautari|चौतारीमा बाँड्नुहोस्
+Your voice is safe and valued here.|यहाँ तपाईंको कुरालाई सम्मान गरिन्छ।
+Close|बन्द गर्नुहोस्
+Select Topic Category|विषय छान्नुहोस्
+Academic Stress (IOE / TU / Board Exams)|पढाइको तनाव (IOE / TU / बोर्ड परीक्षा)
+Career & Life Decisions (Abroad / Jobs)|करिअर र जीवनका निर्णय (विदेश / जागिर)
+Career & Life Decisions|करिअर र जीवनका निर्णय
+Family & Expectations|परिवार र अपेक्षा
+Overcoming Stigma (First Time Therapy)|सामाजिक लाञ्छना हटाउने (पहिलो परामर्श)
+Overcoming Stigma|सामाजिक लाञ्छना हटाउने
+Relationships & Social Connection|सम्बन्ध र सामाजिक सम्पर्क
+Relationships|सम्बन्ध
+Headline / Summary of how you feel|आफ्नो अनुभूतिको शीर्षक / सारांश
+Your Thoughts|तपाईंका विचार
+Express openly what you are holding. You do not need to use perfect words.|मनमा लागेको कुरा खुलेर लेख्नुहोस्। ठ्याक्कै शब्द खोज्नुपर्दैन।
+Cancel|रद्द गर्नुहोस्
+Publish to Chautari|चौतारीमा प्रकाशित गर्नुहोस्
+Book Consultation|परामर्श बुक गर्नुहोस्
+Close booking|बुकिङ बन्द गर्नुहोस्
+1. Select Consultation Mode|१. परामर्शको माध्यम छान्नुहोस्
+2. Select Available Day & Time Slot|२. उपलब्ध दिन र समय छान्नुहोस्
+Available weekdays:|उपलब्ध बार:
+Consultation date|परामर्श मिति
+3. Privacy & Booking Identity|३. गोपनीयता र बुकिङ पहिचान
+Zero Stigma|लाञ्छनारहित
+Book as|यस नाममा बुक गर्नुहोस्
+Anonymous (|अज्ञात (
+Use Real Name (|वास्तविक नाम (
+4. Brief Confidential Note (Optional)|४. छोटो गोप्य टिप्पणी (वैकल्पिक)
+Booking summary|बुकिङको सारांश
+Consultation|परामर्श
+Date|मिति
+Time (NPT)|समय (नेपाली समय)
+Choose a mode|माध्यम छान्नुहोस्
+Choose a date|मिति छान्नुहोस्
+Choose a time|समय छान्नुहोस्
+Total Session Fee (50 mins)|कुल सत्र शुल्क (५० मिनेट)
+eSewa payment simulation|eSewa भुक्तानी अभ्यास
+Continue to eSewa|eSewa मा अघि बढ्नुहोस्
+eSewa Payment Gateway|eSewa भुक्तानी
+Simulation · no real payment|अभ्यास · वास्तविक भुक्तानी हुँदैन
+Close payment|भुक्तानी बन्द गर्नुहोस्
+Merchant: FluoRain Nepal|व्यापारी: FluoRain नेपाल
+Amount to Pay|तिर्नुपर्ने रकम
+Payment Successful!|भुक्तानी सफल भयो!
+Transaction Reference:|कारोबार सन्दर्भ:
+Confirming appointment and notifying counselor...|भेटघाट पुष्टि हुँदैछ…
+eSewa ID & MPIN|eSewa आईडी र एमपिन
+Scan eSewa QR|eSewa QR स्क्यान गर्नुहोस्
+eSewa Mobile Number / ID|eSewa मोबाइल नम्बर / आईडी
+eSewa Password / MPIN|eSewa पासवर्ड / एमपिन
+Enter MPIN|एमपिन लेख्नुहोस्
+Demo Test Wallet:|अभ्यासको वालेट:
+Auto-ready|तयार
+Verifying with eSewa API...|eSewa बाट पुष्टि हुँदैछ…
+Confirm & Pay Rs.|पुष्टि गर्नुहोस् र तिर्नुहोस् रु.
+Dashboard sections|ड्यासबोर्डका खण्डहरू
+Patient Health Portal ·|सेवाग्राही स्वास्थ्य केन्द्र ·
+Zero-Stigma Clinical Protection Active|लाञ्छनारहित परामर्श
+Talk to Fluo AI|Fluo AI सँग कुरा गर्नुहोस्
+Book New Session|नयाँ सत्र बुक गर्नुहोस्
+Consultations (|परामर्शहरू (
+Daily Reflection & Check-in|दैनिक आत्मचिन्तन र मनस्थिति
+Chautari Peer Activity (|चौतारी गतिविधि (
+Identity & Privacy Controls|पहिचान र गोपनीयता
+Upcoming Consultations (|आगामी परामर्शहरू (
+eSewa Verified Payments|पुष्टि भएका eSewa भुक्तानी
+Loading your appointments…|भेटघाट लोड हुँदैछ…
+No upcoming appointments|आगामी भेटघाट छैन
+You have no active sessions scheduled. You can explore verified psychologists in Nepal whenever you feel ready.|अहिले निर्धारित सत्र छैन। तयार भएपछि प्रमाणित मनोविद् हेर्न सक्नुहुन्छ।
+Browse Therapists|परामर्शदाता हेर्नुहोस्
+Token:|टोकन:
+Session Slot:|सत्र समय:
+Mode:|माध्यम:
+Client Identity:|सेवाग्राहीको पहिचान:
+eSewa Reference:|eSewa सन्दर्भ:
+Your Note:|तपाईंको टिप्पणी:
+Select new preferred slot:|नयाँ समय छान्नुहोस्:
+Confirm Time|समय पुष्टि गर्नुहोस्
+Join Video Call Room|भिडियो कलमा जोडिनुहोस्
+Reschedule|समय सार्नुहोस्
+Past Session History|अघिल्ला परामर्शहरू
+Daily Stress & Mood Check-in|दैनिक तनाव र मनस्थितिको समीक्षा
+Private emotional self-monitoring. Track pressure patterns before they overwhelm you.|आफ्नो मनस्थिति निजी रूपमा नियाल्नुहोस् र तनावमा आएको परिवर्तन बुझ्नुहोस्।
+Academic / Life Pressure Level (1 to 5)|पढाइ वा जीवनको दबाब (१ देखि ५)
+Level|स्तर
+of 5|मध्ये ५
+1 (Calm / Manageable)|१ (शान्त / सम्हाल्न सकिने)
+3 (Moderate)|३ (मध्यम)
+5 (Severe Panic / Frozen)|५ (धेरै आत्तिएको)
+Sleep Quality Last Night|गएरातिको निद्राको गुणस्तर
+1 (Restless / Insomnia)|१ (बेचैनी / निद्रा नलागेको)
+3 (Broken sleep)|३ (टुटेको निद्रा)
+5 (Deep restorative rest)|५ (गहिरो आरामदायी निद्रा)
+What is carrying the most mental weight today?|आज तपाईंलाई सबैभन्दा धेरै के कुराले सताइरहेको छ?
+Save Reflection|आत्मचिन्तन सुरक्षित गर्नुहोस्
+Immediate Calming Exercises|तत्काल शान्त हुने अभ्यासहरू
+4-7-8 Breathing Tool|४–७–८ श्वासप्रश्वास अभ्यास
+Open Interactive Tool|अभ्यास खोल्नुहोस्
+5-4-3-2-1 Grounding Method|५–४–३–२–१ ध्यान केन्द्रित गर्ने अभ्यास
+My Chautari Posts|मेरा चौतारी पोस्टहरू
+Discussions shared under your identity or pseudonym.|तपाईंको नाम वा उपनाममा बाँडिएका छलफलहरू।
+Go to Chautari →|चौतारीमा जानुहोस् →
+No Chautari posts yet|अहिलेसम्म चौतारी पोस्ट छैन
+peer responses received|साथीबाट प्राप्त जवाफ
+Identity Masking & Privacy Shield|पहिचान लुकाउने र गोपनीयता विकल्प
+You control how you appear across FluoRain.|FluoRain मा आफू कसरी देखिने भन्ने तपाईं रोज्नुहुन्छ।
+Active Persona|हालको पहिचान
+Currently:|हाल:
+Switch to|यसमा बदल्नुहोस्
+Regenerate Anonymous Pseudonym|नयाँ उपनाम बनाउनुहोस्
+Random|अनियमित
+Security Settings|सुरक्षा सेटिङहरू
+Always mask identity in Chautari|चौतारीमा पहिचान सधैँ लुकाउनुहोस्
+Real legal name is completely withheld.|वास्तविक नाम देखाइँदैन।
+Auto-purge AI transcripts after closing|बन्द गरेपछि AI कुराकानी मेटाउनुहोस्
+No persistent chat logs on device.|उपकरणमा स्थायी च्याट अभिलेख राखिँदैन।
+Profile & Booking|प्रोफाइल र बुकिङ
+Patient Roster (|सेवाग्राही सूची (
+Clinical Records (|परामर्श अभिलेख (
+Availability Slots|उपलब्ध समय
+eSewa Payouts & Settlement|eSewa भुक्तानी र हिसाब
+Booked Consultations|बुक भएका परामर्शहरू
+Start Telehealth Session|अनलाइन परामर्श सुरु गर्नुहोस्
+Mark as Completed|पूरा भएको चिन्ह लगाउनुहोस्
+Write Clinical Note|परामर्श टिप्पणी लेख्नुहोस्
+New Clinical Consultation Note|नयाँ परामर्श टिप्पणी
+Save consultation notes for your patient sessions.|सेवाग्राहीका सत्रको परामर्श टिप्पणी सुरक्षित गर्नुहोस्।
+Select Patient Session|सेवाग्राहीको सत्र छान्नुहोस्
+Select a patient session|सेवाग्राहीको सत्र छान्नुहोस्
+Therapeutic Observations & Diagnostic Impression|परामर्श अवलोकन र प्रारम्भिक आकलन
+Prescribed Coping Homework / Exercises|सुझाइएका अभ्यासहरू
+Follow-up Recommendation|फलोअप सुझाव
+Saved Patient Records (|सुरक्षित सेवाग्राही अभिलेख (
+Loading clinical records…|परामर्श अभिलेख लोड हुँदैछ…
+Homework:|अभ्यास:
+Save Clinical Record|परामर्श अभिलेख सुरक्षित गर्नुहोस्
+Saving…|सुरक्षित हुँदैछ…
+Manage Practice Hours & Booking Slots|कार्य समय र बुकिङ व्यवस्थापन
+Daily Consultation Time Slots|दैनिक परामर्श समय
+Standard Session Length: 50 minutes|सामान्य सत्र अवधि: ५० मिनेट
+eSewa Practitioner Payouts|चिकित्सकको eSewa भुक्तानी
+Available Payout Balance|झिक्न मिल्ने रकम
+Registered eSewa Wallet:|दर्ता गरिएको eSewa वालेट:
+Account Status:|खाताको स्थिति:
+Verified Practitioner|प्रमाणित स्वास्थ्यकर्मी
+Request Settlement to eSewa Wallet|eSewa वालेटमा भुक्तानी माग्नुहोस्
+Professional profile & booking details|व्यावसायिक प्रोफाइल र बुकिङ विवरण
+Complete these details so patients can understand your services and book an available session.|सेवाग्राहीले सेवा बुझ्न र उपलब्ध समय बुक गर्न यी विवरण भर्नुहोस्।
+Professional bio|व्यावसायिक परिचय
+Describe your approach and experience (at least 20 characters)|आफ्नो कार्यविधि र अनुभव लेख्नुहोस् (कम्तीमा २० अक्षर)
+Add a specialty|विशेषज्ञता थप्नुहोस्
+Select a specialty|विशेषज्ञता छान्नुहोस्
+Select one or more categories that match your practice.|आफ्नो कामसँग मिल्ने एक वा धेरै विशेषज्ञता छान्नुहोस्।
+Selected specialties|छानिएका विशेषज्ञता
+Languages (comma separated)|भाषाहरू (अल्पविरामले छुट्याउनुहोस्)
+Practice location|परामर्श स्थान
+Session fee (NPR)|सत्र शुल्क (नेपाली रुपैयाँ)
+Consultation modes|परामर्शका माध्यमहरू
+Available weekdays|उपलब्ध बारहरू
+Available appointment times|भेटघाटका उपलब्ध समय
+Save professional profile|व्यावसायिक प्रोफाइल सुरक्षित गर्नुहोस्
+Monday|सोमबार
+Tuesday|मङ्गलबार
+Wednesday|बुधबार
+Thursday|बिहीबार
+Friday|शुक्रबार
+Saturday|शनिबार
+Sunday|आइतबार
+Platform Analytics|मञ्चको तथ्याङ्क
+Practitioner Verification (|स्वास्थ्यकर्मी प्रमाणीकरण (
+Manage Users (|प्रयोगकर्ता व्यवस्थापन (
+Chautari Moderation (|चौतारी अनुगमन (
+eSewa Transactions Audit|eSewa कारोबार समीक्षा
+Crisis Helpline 1166 Logs (|सङ्कट हेल्पलाइन ११६६ अभिलेख (
+Registered Users|दर्ता भएका प्रयोगकर्ता
+Registered Youth|दर्ता भएका युवा
+Review patient and practitioner accounts. Suspended users cannot sign in or use protected features.|सेवाग्राही र स्वास्थ्यकर्मीका खाता समीक्षा गर्नुहोस्। निलम्बित प्रयोगकर्ताले साइन इन गर्न सक्दैनन्।
+Search users|प्रयोगकर्ता खोज्नुहोस्
+Search name, email, phone|नाम, इमेल वा फोन खोज्नुहोस्
+Filter by user type|प्रयोगकर्ताको प्रकारले छान्नुहोस्
+All account types|सबै खाता प्रकार
+Patients|सेवाग्राहीहरू
+Doctors|चिकित्सकहरू
+Loading registered users…|दर्ता भएका प्रयोगकर्ता लोड हुँदैछन्…
+No matching registered users.|मेल खाने प्रयोगकर्ता भेटिएनन्।
+User|प्रयोगकर्ता
+Type|प्रकार
+Phone|फोन
+Account status|खाताको स्थिति
+Action|कार्य
+Protected|सुरक्षित
+Restore|पुनः सक्रिय गर्नुहोस्
+Suspend|निलम्बन गर्नुहोस्
+Consultation Mode Distribution|परामर्श माध्यमको वितरण
+Video Call (Online)|भिडियो कल (अनलाइन)
+Voice Call (Audio Only)|अडियो कल
+Top Primary Struggles in Nepal|नेपालका प्रमुख चुनौतीहरू
+Geographic Reach Across Nepal|नेपालमा भौगोलिक पहुँच
+Kathmandu Valley|काठमाडौं उपत्यका
+Pokhara / Gandaki|पोखरा / गण्डकी
+Other Districts (Telehealth)|अन्य जिल्ला (अनलाइन सेवा)
+Psychologist & Counselor Verification|मनोविद् र परामर्शदाता प्रमाणीकरण
+Verify Nepal Medical Council (NMC) and Nepal Psychological Association (NPA) registries.|नेपाल मेडिकल काउन्सिल (NMC) र नेपाल मनोविज्ञान सङ्घ (NPA) का दर्ता विवरण जाँच गर्नुहोस्।
+Search by name or NMC #...|नाम वा NMC नम्बरले खोज्नुहोस्…
+Chautari Safety Moderation Queue (|चौतारी सुरक्षा समीक्षा सूची (
+Review flagged user reports to keep discussions compassionate and safe.|छलफल सुरक्षित र सम्मानजनक राख्न रिपोर्टहरू समीक्षा गर्नुहोस्।
+Moderation queue is clean|समीक्षाका लागि बाँकी रिपोर्ट छैन
+Zero active safety violations or flags pending.|समीक्षा हुन बाँकी सुरक्षा रिपोर्ट छैन।
+Flagged Thread: "|रिपोर्ट गरिएको छलफल: "
+Reported by:|रिपोर्ट गर्ने:
+Reason for Report:|रिपोर्टको कारण:
+Dismiss Report (False Alarm)|रिपोर्ट खारेज गर्नुहोस्
+Remove Post from Platform|पोस्ट हटाउनुहोस्
+eSewa Payment Ledger|eSewa भुक्तानी अभिलेख
+Transaction Ref|कारोबार सन्दर्भ
+Patient Alias|सेवाग्राहीको उपनाम
+Consultant|परामर्शदाता
+Amount (NPR)|रकम (नेपाली रुपैयाँ)
+Status|स्थिति
+COMPLETE|पूरा
+Emergency Crisis Referral Audit (1166 & TPO Nepal)|आकस्मिक सङ्कट सिफारिस समीक्षा (११६६ र टीपीओ नेपाल)
+Trigger Identified:|पहिचान भएको सङ्केत:
+Moderation Queue|समीक्षा सूची
+Pending Chautari reviews|समीक्षा हुन बाँकी चौतारी रिपोर्ट
+Active Bookings|सक्रिय बुकिङ
+Roster total|सूचीको कुल सङ्ख्या
+Sessions Completed|पूरा भएका सत्र
+eSewa Revenue|eSewa आम्दानी
+Client Rating|सेवाग्राही मूल्याङ्कन
+Profile & Persona Settings|प्रोफाइल र पहिचान सेटिङ
+Privacy & Security Controls|गोपनीयता र सुरक्षा
+Anonymous Identity Shield|अज्ञात पहिचान
+Switch between your random pseudonym in Chautari and your real legal profile.|चौतारीमा उपनाम वा वास्तविक प्रोफाइल छान्नुहोस्।
+Anonymous Chautari Alias|चौतारीको उपनाम
+Generate Random|नयाँ उपनाम बनाउनुहोस्
+Account Details|खाता विवरण
+Contact (Nepal)|सम्पर्क (नेपाल)
+Region|क्षेत्र
+Data Sovereignty & Privacy Controls|डाटा र गोपनीयता विकल्प
+Ensures your real name and email never leak into forum questions or comments.|छलफलका प्रश्न र टिप्पणीमा वास्तविक नाम वा इमेल देखाइँदैन।
+Auto-purge AI chat transcripts upon session close|सत्र बन्द हुँदा AI संवाद मेटाउनुहोस्
+Share confidential pre-care reflection with counselor|परामर्शदातासँग अघिल्लो गोप्य अनुभूति बाँड्नुहोस्
+Allows therapist to read your brief concerns before your telehealth call starts.|अनलाइन परामर्शअघि परामर्शदाताले तपाईंको छोटो टिप्पणी पढ्न सक्नुहुन्छ।
+Go to|जानुहोस्
+Dashboard|ड्यासबोर्ड
+Sign Out|साइन आउट
+Are you sure you want to sign out?|के तपाईं साइन आउट गर्न चाहनुहुन्छ?
+You will need to sign in again with your email and password to access your dashboard.|ड्यासबोर्ड खोल्न फेरि इमेल र पासवर्डले साइन इन गर्नुपर्छ।
+No|होइन
+Fluo Guide (AI)|Fluo मार्गदर्शक (AI)
+Talking anonymously as|उपनाम प्रयोग गर्दै
+Clear conversation|कुराकानी मेटाउनुहोस्
+Close chat|च्याट बन्द गर्नुहोस्
+Safety Note:|सुरक्षा सूचना:
+Fluo offers general guidance only.|Fluo ले सामान्य मार्गदर्शन मात्र दिन्छ।
+No diagnosis or prescription|निदान वा औषधिको सिफारिस गर्दैन
+. For crisis call|। सङ्कटमा फोन गर्नुहोस्
+Confidential|गोप्य
+Done with breathing|श्वास अभ्यास पूरा भयो
+Ready for the next step?|अर्को कदम चाल्न तयार हुनुहुन्छ?
+Find|खोज्नुहोस्
+Call Nepal Helpline 1166 (Toll-Free)|नेपाल हेल्पलाइन ११६६ मा फोन गर्नुहोस् (निःशुल्क)
+Fluo is listening and reflecting...|Fluo ले तपाईंको कुरा बुझ्दैछ…
+Express what's on your mind in Nepali or English...|नेपाली वा अंग्रेजीमा मनको कुरा लेख्नुहोस्…
+FluoRain Tele-Consultation ·|FluoRain अनलाइन परामर्श ·
+End-to-End Encrypted Room (|अन्त्यदेखि अन्त्यसम्म इन्क्रिप्ट गरिएको कक्ष (
+Logged in as|लगइन गरिएको नाम
+Remaining:|बाँकी:
+Session Notes|सत्र टिप्पणीहरू
+Retry Camera|क्यामेरा फेरि खोल्नुहोस्
+Minimize self view|आफ्नो दृश्य सानो पार्नुहोस्
+Muted|माइक बन्द
+You (|तपाईं (
+Switch Camera|क्यामेरा बदल्नुहोस्
+Expand camera view|क्यामेरा दृश्य ठूलो पार्नुहोस्
+Accessing Camera...|क्यामेरा खोलिँदैछ…
+Enable Camera|क्यामेरा खोल्नुहोस्
+These notes are private to you. They are never shared or uploaded to the cloud.|यी टिप्पणी तपाईंका लागि निजी हुन्। अरूलाई पठाइँदैन वा क्लाउडमा राखिँदैन।
+Switch Camera Device|क्यामेरा उपकरण बदल्नुहोस्
+Leave Session|सत्र छोड्नुहोस्
+The Problem|समस्या
+Mental health support can be difficult to approach in Nepal|नेपालमा मानसिक स्वास्थ्य सहयोग खोज्न कठिन हुन सक्छ
+For many people, the biggest challenge is not only finding a professional — it is feeling comfortable enough to take the first step.|धेरै मानिसका लागि स्वास्थ्यकर्मी खोज्नुसँगै, सहयोग लिन पहिलो कदम चाल्नु पनि कठिन हुन्छ।
+Why the first step feels hard|पहिलो कदम किन कठिन लाग्छ
+Click to|क्लिक गर्नुहोस्
+In the Nepali Community:|नेपाली समुदायमा:
+Conclusion:|निष्कर्ष:
+A clinical directory alone cannot solve mental health in Nepal without first solving|नेपालमा परामर्शदाता सूचीसँगै यी विषयलाई पनि सम्बोधन गर्नुपर्छ:
+stigma, fear, and guidance|सामाजिक लाञ्छना, डर र मार्गदर्शनको कमी
+See how FluoRain bridges this gap ↓|FluoRain ले यसमा कसरी सहयोग गर्छ हेर्नुहोस् ↓
+The Solution|समाधान
+FluoRain creates a Nepal-focused digital space where people can explore their concerns privately, receive general guidance, connect through Chautari, and move toward professional support when appropriate.|FluoRain नेपालका लागि बनाइएको डिजिटल ठाउँ हो, जहाँ गोप्य रूपमा आफ्ना चिन्ता बुझ्न, सामान्य मार्गदर्शन लिन, चौतारीमा जोडिन र आवश्यकता पर्दा व्यावसायिक सहयोग लिन सकिन्छ।
+Linear End-to-End User Journey|प्रयोगकर्ताको यात्रा
+1. Concern or struggle|१. चिन्ता वा कठिनाइ
+2. Anonymous / Public account|२. अज्ञात वा सार्वजनिक खाता
+3. Chautari or AI Chatbot|३. चौतारी वा AI च्याटबट
+4. General info & guidance|४. सामान्य जानकारी र मार्गदर्शन
+5. Relevant professional category|५. उपयुक्त स्वास्थ्यकर्मी
+6. Appointment booking (eSewa)|६. भेटघाट बुकिङ (eSewa)
+A gentler first step|सहज पहिलो कदम
+Why|किन
+FluoRain?|FluoRain?
+Asking for mental health support can feel difficult when privacy matters or you are not sure where to begin. FluoRain brings early guidance, peer support, and professional care into one approachable journey for people in Nepal.|गोपनीयता महत्त्वपूर्ण हुँदा वा कहाँबाट सुरु गर्ने थाहा नहुँदा मानसिक स्वास्थ्य सहयोग माग्न कठिन लाग्न सक्छ। FluoRain ले प्रारम्भिक मार्गदर्शन, साथीहरूको सहयोग र व्यावसायिक सेवा एउटै ठाउँमा ल्याउँछ।
+Explore the user journey|प्रयोगकर्ताको यात्रा हेर्नुहोस्
+Support on your terms|आफ्नै रोजाइको सहयोग
+You can begin before you know exactly what you need.|कस्तो सहयोग चाहिन्छ भनेर निश्चित नभए पनि सुरु गर्न सक्नुहुन्छ।
+Booking notice|बुकिङ सूचना
+Appointment booking unavailable|भेटघाट बुकिङ उपलब्ध छैन
+Social stigma|सामाजिक लाञ्छना
+Many people hesitate to talk openly about stress, anxiety, relationships, or personal struggles because of fear of judgment.|आलोचनाको डरले धेरै मानिस तनाव, चिन्ता, सम्बन्ध वा व्यक्तिगत कठिनाइबारे खुलेर बोल्न हिचकिचाउँछन्।
+In Nepali families, admitting psychological distress is often dismissed as 'kamjor man' (weak mind) or 'paagalpan'. Fear of family shame ('samaj le k bhanchha?') keeps thousands suffering in silence.|नेपाली परिवारमा मानसिक पीडालाई कहिलेकाहीँ ‘कमजोर मन’ वा ‘पागलपन’ भनेर बेवास्ता गरिन्छ। ‘समाजले के भन्छ?’ भन्ने डरले धेरैलाई चुप लाग्न बाध्य बनाउँछ।
+Privacy concerns|गोपनीयताको चिन्ता
+People may want support but feel uncomfortable sharing their identity when discussing sensitive personal issues.|संवेदनशील विषयमा सहयोग चाहँदा पनि आफ्नो पहिचान खुलाउन असहज लाग्न सक्छ।
+Kathmandu and urban communities have tight social circles. People worry clinic staff, acquaintances, or mutual friends might discover they are seeking therapy.|काठमाडौं र अन्य सहरी समुदायमा धेरैले एकअर्कालाई चिन्छन्। परामर्श लिन खोजेको कुरा परिचित व्यक्तिले थाहा पाउलान् भन्ने चिन्ता हुन सक्छ।
+“Where do I start?” problem|‘कहाँबाट सुरु गर्ने?’ भन्ने समस्या
+Students and young adults may recognize that they are struggling but may not know whether they need professional help or whom to approach.|विद्यार्थी र युवाले आफू कठिनाइमा भएको बुझ्न सक्छन्, तर व्यावसायिक सहयोग चाहिन्छ कि वा कसलाई भेट्ने भन्ने थाहा नहुन सक्छ।
+Is it burnout? Depression? Or normal college exam panic? Most Nepali youth have never had mental health education and don't know whether to search for a psychiatrist, psychologist, or counselor.|यो थकान, अवसाद वा परीक्षाको सामान्य तनाव के हो भनेर छुट्याउन गाह्रो हुन सक्छ। मनोचिकित्सक, मनोविद् वा परामर्शदाता कसलाई भेट्ने भन्ने पनि स्पष्ट नहुन सक्छ।
+Difficult first step|पहिलो कदमको कठिनाइ
+Finding a suitable psychologist or counselor and deciding to book an appointment can feel overwhelming for a first-time user.|पहिलो पटक उपयुक्त मनोविद् वा परामर्शदाता खोजेर भेटघाट तय गर्न गाह्रो लाग्न सक्छ।
+Cold-calling a hospital OPD or walking into a psychiatric ward can feel terrifying. The friction of the very first step paralyzes those who need gentle help the most.|अस्पतालमा फोन गर्न वा मानसिक स्वास्थ्य विभागमा पुग्न डर लाग्न सक्छ। यसले सहयोग खोज्ने पहिलो कदमलाई झन् कठिन बनाउँछ।
+Limited early-stage support|सुरुआती सहयोग सीमित
+Existing healthcare platforms generally focus on finding and booking healthcare professionals, while users may need guidance and reassurance before reaching that stage.|धेरै स्वास्थ्य मञ्चले स्वास्थ्यकर्मी खोज्ने र भेट बुक गर्ने सुविधा दिन्छन्। केही मानिसलाई त्यसअघि नै मार्गदर्शन र आश्वासन चाहिन्छ।
+Existing doctor booking apps treat mental health like an orthopedic appointment: pure transaction. There is no compassionate space to explore feelings before paying for a doctor.|कतिपय बुकिङ एपमा भेट तय गर्ने सुविधा मात्र हुन्छ। शुल्क तिर्नुअघि मनका कुरा बुझ्न छुट्टै ठाउँ हुँदैन।
+Nepali youth face different pressures|नेपाली युवाका विभिन्न दबाब
+Academic expectations, career uncertainty, family expectations, relationships, financial concerns, and social pressure can affect young people’s well-being.|पढाइ, करिअर, परिवारको अपेक्षा, सम्बन्ध, आर्थिक चिन्ता र सामाजिक दबाबले युवाको मनस्थितिमा असर पार्न सक्छ।
+Hyper-competitive TU/IOE/IOM board exams, Loksewa failure dread, societal pressure to migrate to Australia/USA/Canada, and parental marriage scrutiny create a unique mental health storm.|प्रतिस्पर्धात्मक परीक्षा, लोकसेवाको चिन्ता, विदेश जाने दबाब र विवाहसम्बन्धी पारिवारिक अपेक्षाले मानसिक तनाव थप्न सक्छन्।
+collapse|बन्द गर्न
+read|पढ्न
+PRIVACY|गोपनीयता
+Choose privacy|गोपनीयता छान्नुहोस्
+Participate using an anonymous or public identity, giving users more control over how they show up.|आफू कसरी देखिने भन्ने रोजेर उपनाम वा सार्वजनिक पहिचानबाट सहभागी हुनुहोस्।
+Anonymous Active|अज्ञात मोड सक्रिय
+Switch to Anonymous|अज्ञात मोडमा जानुहोस्
+CHAUTARI|चौतारी
+Talk with Chautari|चौतारीमा कुरा गर्नुहोस्
+Share experiences and learn from others in a moderated environment.|समीक्षा गरिने संवादमा अनुभव बाँड्नुहोस् र अरूबाट सिक्नुहोस्।
+GUIDANCE|मार्गदर्शन
+Get initial guidance|प्रारम्भिक मार्गदर्शन लिनुहोस्
+Use an AI chatbot to discuss concerns and receive general mental-health information.|आफ्ना चिन्ता राख्न र मानसिक स्वास्थ्यबारे सामान्य जानकारी लिन AI च्याटबट प्रयोग गर्नुहोस्।
+Open Fluo AI Chat|Fluo AI च्याट खोल्नुहोस्
+NEXT STEPS|अर्का कदम
+Understand what may help|के कुराले सहयोग गर्न सक्छ बुझ्नुहोस्
+Receive suggestions about relevant types of professionals when appropriate.|आवश्यक हुँदा उपयुक्त स्वास्थ्यकर्मीको प्रकारबारे सुझाव पाउनुहोस्।
+See Suggested Care Types|सुझाइएका सेवाका प्रकार हेर्नुहोस्
+PROFESSIONAL CARE|व्यावसायिक सेवा
+Connect with professionals|स्वास्थ्यकर्मीसँग सम्पर्क गर्नुहोस्
+Explore psychologists and counselors based on their areas of practice.|कार्यक्षेत्रअनुसार मनोविद् र परामर्शदाता खोज्नुहोस्।
+Browse Specialists in Nepal|नेपालका विशेषज्ञ हेर्नुहोस्
+BOOKING|बुकिङ
+Book appointments|भेटघाट बुक गर्नुहोस्
+Schedule, cancel, or reschedule appointments in one platform with eSewa integration.|एउटै मञ्चबाट भेट तय गर्नुहोस्, सार्नुहोस् वा रद्द गर्नुहोस्।
+View Available Slots|उपलब्ध समय हेर्नुहोस्
+Start privately|गोप्य रूपमा सुरु गर्नुहोस्
+Choose an anonymous or public identity and take the first step at a pace that feels comfortable.|उपनाम वा सार्वजनिक पहिचान रोजेर आफ्नै गतिमा पहिलो कदम चाल्नुहोस्।
+Find understanding|आफूलाई बुझ्ने साथी भेट्नुहोस्
+Share experiences and hear from Chautari, shaped around the pressures young people face in Nepal.|नेपालका युवाले भोग्ने दबाबबारे चौतारीमा अनुभव सुन्नुहोस् र बाँड्नुहोस्।
+Explore what may help|के कुराले सहयोग गर्छ खोज्नुहोस्
+Use Fluo AI for general information and supportive next steps, without a diagnosis.|सामान्य जानकारी र आगामी कदमबारे मार्गदर्शन लिन Fluo AI प्रयोग गर्नुहोस्। यसले निदान गर्दैन।
+Connect when you are ready|तयार भएपछि सम्पर्क गर्नुहोस्
+Browse professional profiles and move toward an appointment when that feels right for you.|स्वास्थ्यकर्मीका प्रोफाइल हेर्नुहोस् र आफूलाई उपयुक्त लाग्दा भेट तय गर्नुहोस्।
+All|सबै
+Counselors|परामर्शदाताहरू
+User Journey|प्रयोगकर्ताको यात्रा
+counselor|परामर्शदाता
+counselors|परामर्शदाताहरू
+Confirmed|पुष्टि भएको
+Completed|पूरा भएको
+Cancelled|रद्द भएको
+Rescheduled|समय सारिएको
+Pending Review|समीक्षा बाँकी
+Paid via eSewa|eSewa बाट भुक्तानी
+Active|सक्रिय
+Suspended|निलम्बित
+General Sharing|सामान्य छलफल
+Only patient accounts can book appointments.|सेवाग्राही खाताबाट मात्र भेटघाट बुक गर्न सकिन्छ।
+Please sign in as a patient before booking an appointment.|भेटघाट बुक गर्न सेवाग्राहीका रूपमा साइन इन गर्नुहोस्।
+Sign in to participate in Chautari.|चौतारीमा सहभागी हुन साइन इन गर्नुहोस्।
+Your post was shared.|तपाईंको पोस्ट प्रकाशित भयो।
+Your reply was posted.|तपाईंको जवाफ प्रकाशित भयो।
+Post reported for moderation review.|पोस्ट समीक्षाका लागि रिपोर्ट भयो।
+Clinical note saved to the database.|परामर्श टिप्पणी डाटाबेसमा सुरक्षित भयो।
+Could not load appointments.|भेटघाट लोड गर्न सकिएन।
+Could not load clinical records.|परामर्श अभिलेख लोड गर्न सकिएन।
+Please sign in to continue.|अघि बढ्न साइन इन गर्नुहोस्।
+Network error. Please try again.|इन्टरनेट जडानमा समस्या भयो। फेरि प्रयास गर्नुहोस्।

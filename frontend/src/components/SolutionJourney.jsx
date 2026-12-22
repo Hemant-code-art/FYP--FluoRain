@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { 
   UserCheck, 
@@ -13,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 
 export default function SolutionJourney() {
+  const { t: translate } = useLanguage();
   const { isAnonymous, toggleAnonymousMode, user } = useAuth();
   const { setIsChatOpen, openChatWithPrompt } = useApp();
   const [activeStep, setActiveStep] = useState(2);
@@ -24,7 +26,7 @@ export default function SolutionJourney() {
       title: "Choose privacy",
       description: "Participate using an anonymous or public identity, giving users more control over how they show up.",
       icon: UserCheck,
-      actionText: isAnonymous ? `Anonymous Active (${user.anonymousAlias})` : "Switch to Anonymous",
+      actionText: isAnonymous ? `${translate("Anonymous Active")} (${user.anonymousAlias})` : "Switch to Anonymous",
       action: toggleAnonymousMode
     },
     {
@@ -91,11 +93,10 @@ export default function SolutionJourney() {
         
         <div className="max-w-4xl mb-12">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0F2942] tracking-tight mb-4">
-            The Solution
+            {translate("The Solution")}
           </h2>
           <p className="text-base sm:text-xl text-slate-700 font-medium leading-relaxed">
-            FluoRain creates a Nepal-focused digital space where people can explore their concerns privately, 
-            receive general guidance, connect through Chautari, and move toward professional support when appropriate.
+            {translate("FluoRain creates a Nepal-focused digital space where people can explore their concerns privately, receive general guidance, connect through Chautari, and move toward professional support when appropriate.")}
           </p>
 
           <div className="w-full h-px bg-sky-200 my-6"></div>
@@ -103,31 +104,31 @@ export default function SolutionJourney() {
           {/* User Journey Flow Arrow Chain from Slide 3 in pristine white & baby blue */}
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-sky-200 shadow-soft">
             <span className="text-xs font-extrabold uppercase tracking-widest text-sky-600/70 block mb-2">
-              Linear End-to-End User Journey
+              {translate("Linear End-to-End User Journey")}
             </span>
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                1. Concern or struggle
+                {translate("1. Concern or struggle")}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                2. Anonymous / Public account
+                {translate("2. Anonymous / Public account")}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                3. Chautari or AI Chatbot
+                {translate("3. Chautari or AI Chatbot")}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                4. General info & guidance
+                {translate("4. General info & guidance")}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                5. Relevant professional category
+                {translate("5. Relevant professional category")}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
               <span className="bg-sky-50 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-200">
-                6. Appointment booking (eSewa)
+                {translate("6. Appointment booking (eSewa)")}
               </span>
             </div>
           </div>
@@ -173,7 +174,7 @@ export default function SolutionJourney() {
                     onClick={step.action}
                     className="w-full text-left flex items-center justify-between text-xs font-bold text-sky-600 hover:text-sky-800 transition group"
                   >
-                    <span>{step.actionText}</span>
+                    <span>{translate(step.actionText)}</span>
                     <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition" />
                   </button>
                 </div>

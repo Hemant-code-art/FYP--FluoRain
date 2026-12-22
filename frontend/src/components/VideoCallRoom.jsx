@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Video, 
@@ -22,6 +23,7 @@ const RTC_CONFIG = {
 };
 
 export default function VideoCallRoom() {
+  const { t: translate } = useLanguage();
   const { isVideoRoomOpen, closeVideoRoom, activeCallAppointment, showToast } = useApp();
   const { currentUser, activeDisplayName } = useAuth();
 
@@ -670,7 +672,7 @@ export default function VideoCallRoom() {
   const cameraLive = isVideoOn && !isAudioOnly && cameraStatus === 'active';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F2942] text-white flex flex-col animate-fade-in">
+    <div className="fluo-call fixed inset-0 z-50 bg-[#0F2942] text-white flex flex-col animate-fade-in">
       
       {/* Top Bar with Baby Blue Accents */}
       <div className="px-6 py-4 bg-[#0F2942]/95 border-b border-sky-900/60 flex items-center justify-between">
@@ -680,13 +682,13 @@ export default function VideoCallRoom() {
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight text-white">
-              FluoRain Tele-Consultation · {remoteName}
+              {translate("FluoRain Tele-Consultation ·")}{' '}{remoteName}
             </h3>
             <p className="text-[11px] text-sky-200 flex items-center gap-2">
-              <span>End-to-End Encrypted Room ({roomKey})</span>
+              <span>{translate("End-to-End Encrypted Room (")}{roomKey})</span>
               <span className="text-sky-600">•</span>
               <span className="uppercase font-bold text-sky-300">
-                Logged in as {isDoctor ? 'Doctor' : 'Patient'}
+                {translate("Logged in as")}{' '}{isDoctor ? 'Doctor' : 'Patient'}
               </span>
             </p>
           </div>
@@ -703,7 +705,7 @@ export default function VideoCallRoom() {
 
           <div className="flex items-center space-x-1.5 bg-sky-950/80 px-3 py-1.5 rounded-full border border-sky-800 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-            <span className="text-sky-200">Remaining:</span>
+            <span className="text-sky-200">{translate("Remaining:")}</span>
             <span className="font-bold text-white">{formatTimer(secondsRemaining)}</span>
           </div>
 
@@ -714,7 +716,7 @@ export default function VideoCallRoom() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span className="hidden sm:inline">Session Notes</span>
+            <span className="hidden sm:inline">{translate("Session Notes")}</span>
           </button>
         </div>
       </div>
@@ -723,7 +725,7 @@ export default function VideoCallRoom() {
       <div className="flex-1 relative flex overflow-hidden">
         
         {/* Main Stage: Remote Participant Feed (or Expanded Local Camera Preview) */}
-        <div className="flex-1 relative bg-[#091827] flex items-center justify-center p-4">
+        <div className="flex-1 relative call-stage flex items-center justify-center p-4">
           
           <div className="relative w-full h-full max-w-5xl rounded-3xl overflow-hidden border border-sky-900/60 bg-[#0F2942] flex items-center justify-center shadow-2xl">
             
@@ -752,7 +754,7 @@ export default function VideoCallRoom() {
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Retry Camera</span>
+                        <span>{translate("Retry Camera")}</span>
                       </button>
                     )}
                   </div>
@@ -761,7 +763,7 @@ export default function VideoCallRoom() {
                 <button
                   onClick={() => setIsSelfViewExpanded(false)}
                   className="absolute top-5 right-5 p-2.5 rounded-xl bg-[#0F2942]/80 hover:bg-[#0F2942] border border-sky-700/70 text-sky-200 hover:text-white transition"
-                  title="Minimize self view"
+                  title={translate("Minimize self view")}
                 >
                   <Minimize2 className="w-4 h-4" />
                 </button>
@@ -830,7 +832,7 @@ export default function VideoCallRoom() {
                   {remoteConnected && !remoteMediaState.isMicOn && (
                     <span className="inline-flex items-center gap-1 text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.2 rounded">
                       <MicOff className="w-3 h-3" />
-                      Muted
+                      {translate("Muted")}
                     </span>
                   )}
                 </div>
@@ -856,7 +858,7 @@ export default function VideoCallRoom() {
                       <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#0F2942]/85 backdrop-blur-xs border border-sky-700/60 text-[10px] font-semibold text-white truncate max-w-[165px]">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                          <span className="truncate">You ({isDoctor ? 'Doctor' : 'Patient'})</span>
+                          <span className="truncate">{translate("You (")}{isDoctor ? 'Doctor' : 'Patient'})</span>
                         </span>
                         {!isMicOn && (
                           <span className="p-1 rounded-lg bg-rose-600/90 text-white">
@@ -871,7 +873,7 @@ export default function VideoCallRoom() {
                           <button
                             onClick={handleSwitchCamera}
                             className="p-1.5 rounded-lg bg-[#0F2942]/80 hover:bg-[#0F2942] border border-sky-700/60 text-sky-200 hover:text-white transition"
-                            title="Switch Camera"
+                            title={translate("Switch Camera")}
                           >
                             <Camera className="w-3.5 h-3.5" />
                           </button>
@@ -879,7 +881,7 @@ export default function VideoCallRoom() {
                         <button
                           onClick={() => setIsSelfViewExpanded(true)}
                           className="p-1.5 rounded-lg bg-[#0F2942]/80 hover:bg-[#0F2942] border border-sky-700/60 text-sky-200 hover:text-white transition"
-                          title="Expand camera view"
+                          title={translate("Expand camera view")}
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
                         </button>
@@ -888,7 +890,7 @@ export default function VideoCallRoom() {
                   ) : cameraStatus === 'requesting' ? (
                     <div className="w-full h-full bg-[#0F2942] flex flex-col items-center justify-center text-sky-300 p-3 text-center">
                       <RefreshCw className="w-5 h-5 mb-1.5 text-sky-400 animate-spin" />
-                      <span className="text-[10px] font-semibold text-sky-100">Accessing Camera...</span>
+                      <span className="text-[10px] font-semibold text-sky-100">{translate("Accessing Camera...")}</span>
                     </div>
                   ) : (
                     <div className="w-full h-full bg-[#0F2942] flex flex-col items-center justify-center text-center p-3 space-y-1.5">
@@ -901,7 +903,7 @@ export default function VideoCallRoom() {
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-bold transition"
                       >
                         <RefreshCw className="w-3 h-3" />
-                        <span>Enable Camera</span>
+                        <span>{translate("Enable Camera")}</span>
                       </button>
                     </div>
                   )
@@ -928,7 +930,7 @@ export default function VideoCallRoom() {
               <span>{isDoctor ? 'Clinical Session Scratchpad' : 'Personal Reflection Notes'}</span>
             </h4>
             <p className="text-[11px] text-sky-200/70 mb-3">
-              These notes are private to you. They are never shared or uploaded to the cloud.
+              {translate("These notes are private to you. They are never shared or uploaded to the cloud.")}
             </p>
             <textarea
               rows={14}
@@ -987,7 +989,7 @@ export default function VideoCallRoom() {
           <button
             onClick={handleSwitchCamera}
             className="p-3.5 rounded-2xl bg-sky-950 hover:bg-sky-900 text-white border border-sky-800 transition"
-            title="Switch Camera Device"
+            title={translate("Switch Camera Device")}
           >
             <Camera className="w-5 h-5 text-sky-300" />
           </button>
@@ -1009,7 +1011,7 @@ export default function VideoCallRoom() {
           className="flex items-center space-x-2 px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition hover:scale-[1.02]"
         >
           <PhoneOff className="w-5 h-5" />
-          <span>Leave Session</span>
+          <span>{translate("Leave Session")}</span>
         </button>
 
       </div>
