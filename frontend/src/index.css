@@ -160,17 +160,6 @@ thead { background: #edf6f5; }
 tbody tr:hover { background: #f1faf8; }
 
 /* Account, consultation and chat */
-[data-view="login"] > div {
-  background-image: linear-gradient(#09263522, #102f4044), url('/horizon.svg');
-  background-size: cover;
-  background-position: center;
-}
-[data-view="login"] > div > div > div:first-child {
-  gap: 1rem;
-  padding: .875rem 1rem;
-  background: #fff;
-  border-radius: .875rem;
-}
 .auth-panel { box-shadow: 0 24px 60px #08253530; }
 .auth-panel::before { margin-inline: auto; }
 .dialog-header {
@@ -186,7 +175,6 @@ tbody tr:hover { background: #f1faf8; }
   .fluo-hero button { width: 100%; }
   .workspace-header { padding: 1rem; gap: 1rem; }
   .workspace-header > div:first-child > div:first-child { width: 3rem; height: 3rem; }
-  [data-view="login"] > div > div > div:first-child > span { display: none; }
   input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -265,6 +253,8 @@ tbody tr:hover { background: #f1faf8; }
 .stitch-button:hover { background: var(--stitch-mint); }
 .stitch-primary { background: var(--stitch-teal); border-color: var(--stitch-teal); color: white; }
 .stitch-primary:hover { background: var(--stitch-navy); }
+.stitch-hero .stitch-primary { background: #000; border-color: #000; }
+.stitch-hero .stitch-primary:hover { background: #242424; border-color: #242424; }
 .stitch-support { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 30px; padding: 14px 0; background: var(--stitch-mint); border-block: 1px solid var(--stitch-line); }
 .stitch-support > div { padding-inline: 20px; }
 .stitch-support > div + div { border-inline-start: 1px solid var(--stitch-line); }
@@ -326,9 +316,21 @@ tbody tr:hover { background: #f1faf8; }
 .fluo-auth-intro h2 { font: 400 clamp(2rem, 4vw, 3.25rem)/1.12 "DM Serif Display", Georgia, serif; margin: 12px 0 20px; }
 .fluo-auth-intro img { width: 100%; height: clamp(180px,24vw,280px); object-fit: cover; border-radius: 4px; }
 .fluo-auth-intro > p:last-child { border-left: 3px solid var(--stitch-teal); margin-top: 18px; padding-left: 12px; color: var(--stitch-muted); }
-.stitch-shell [data-view="login"] .auth-panel { border-radius: 8px; box-shadow: none; border-color: var(--stitch-line); }
+.stitch-shell [data-view="login"] .auth-panel {
+  border-radius: 8px;
+  padding: clamp(16px, 3vw, 32px);
+  box-shadow: none;
+  border-color: var(--stitch-line);
+  background: white;
+}
+.stitch-shell .auth-panel :is(input, select, textarea) {
+  border-color: var(--stitch-line);
+  border-radius: 6px;
+}
+.stitch-shell .auth-panel :is(input, select, textarea):focus {
+  border-color: var(--stitch-teal);
+}
 .stitch-shell .fluo-auth-form .auth-panel h1 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
-.stitch-shell [data-view="login"] > div > .fluo-auth-form > div:first-child { padding: 0; background: transparent; }
 .stitch-shell :is([data-view="patient"],[data-view="consultant"],[data-view="admin"]) > div {
   background: var(--stitch-paper) !important;
 }

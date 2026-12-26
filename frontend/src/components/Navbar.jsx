@@ -163,7 +163,6 @@ export default function Navbar() {
         )}
 
         <div className="flex shrink-0 items-center gap-2">
-          <button onClick={() => setIsChatOpen(true)} className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-sky-800 transition hover:bg-sky-50 sm:inline-flex"><Sparkles className="h-4 w-4" /> Fluo AI</button>
           <div className="nav-language" role="group" aria-label={t("Language")}>
             {[['en', 'EN', 'English'], ['ne', 'नेपाली', 'नेपाली']].map(([code, label, name]) => (
               <button
