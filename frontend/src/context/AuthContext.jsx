@@ -3,6 +3,11 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 const AuthContext = createContext();
 const TOKEN_KEY = 'fluorain_auth_token';
 const USER_KEY = 'fluorain_auth_user';
+const DEFAULT_PRIVACY_SETTINGS = {
+  maskIdentityInCommunity: true,
+  autoPurgeChatAfterSession: false,
+  shareEmotionalLogWithTherapist: true,
+};
 
 const saveSession = (token, user) => {
   sessionStorage.setItem(TOKEN_KEY, token);
@@ -38,8 +43,14 @@ export const AuthProvider = ({ children }) => {
       .then(readApiResult)
       .then(({ user }) => {
         if (!cancelled) {
-          sessionStorage.setItem(USER_KEY, JSON.stringify(user));
-          setCurrentUser(user);
+          const savedUser = readSavedUser();
+          const savedId = savedUser?.id ?? savedUser?._id;
+          const userId = user.id ?? user._id;
+          const restoredUser = savedId && savedId === userId
+            ? { ...user, privacySettings: { ...user.privacySettings, ...savedUser.privacySettings } }
+            : user;
+          sessionStorage.setItem(USER_KEY, JSON.stringify(restoredUser));
+          setCurrentUser(restoredUser);
         }
       })
       .catch(() => {
@@ -113,6 +124,18 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
+  const updatePrivacySettings = (updates) => {
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      const updated = {
+        ...prev,
+        privacySettings: { ...DEFAULT_PRIVACY_SETTINGS, ...prev.privacySettings, ...updates },
+      };
+      sessionStorage.setItem(USER_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const regenerateAlias = () => {
     if (!currentUser) return;
     const prefixes = ['Calm', 'Gentle', 'Quiet', 'Serene', 'Peaceful', 'Mindful', 'Himalayan', 'Trisuli', 'Lumbini'];
@@ -121,7 +144,10 @@ export const AuthProvider = ({ children }) => {
     updateProfile({ anonymousAlias: newAlias, avatarInitials: newAlias.substring(0, 2).toUpperCase() });
   };
 
-  const activeUser = currentUser || { id: 'guest', fullName: 'Guest Visitor', role: 'guest', isAnonymous: true, avatarInitials: 'GV' };
+  const activeUser = {
+    ...(currentUser || { id: 'guest', fullName: 'Guest Visitor', role: 'guest', isAnonymous: true, avatarInitials: 'GV' }),
+    privacySettings: { ...DEFAULT_PRIVACY_SETTINGS, ...currentUser?.privacySettings },
+  };
   const isAnonymous = currentUser ? Boolean(currentUser.isAnonymous) : true;
   const activeDisplayName = currentUser
     ? (currentUser.isAnonymous ? currentUser.anonymousAlias : currentUser.fullName)
@@ -144,6 +170,7 @@ export const AuthProvider = ({ children }) => {
       isAnonymous,
       toggleAnonymousMode,
       updateProfile,
+      updatePrivacySettings,
       regenerateAlias,
       activeDisplayName,
       activeInitials,
