@@ -558,3 +558,24 @@ Could not load appointments.|भेटघाट लोड गर्न सकि
 Could not load clinical records.|परामर्श अभिलेख लोड गर्न सकिएन।
 Please sign in to continue.|अघि बढ्न साइन इन गर्नुहोस्।
 Network error. Please try again.|इन्टरनेट जडानमा समस्या भयो। फेरि प्रयास गर्नुहोस्।
+
+Forgot password?|पासवर्ड बिर्सनुभयो?
+Choose a new password|नयाँ पासवर्ड छान्नुहोस्
+Reset your password|पासवर्ड रिसेट गर्नुहोस्
+Use at least 8 characters.|कम्तीमा ८ अक्षर प्रयोग गर्नुहोस्।
+Enter the email you used to register.|खाता खोल्दा प्रयोग गरेको इमेल राख्नुहोस्।
+New password|नयाँ पासवर्ड
+Confirm new password|नयाँ पासवर्ड पुष्टि गर्नुहोस्
+Passwords do not match.|पासवर्ड मिलेन।
+Update password|पासवर्ड बदल्नुहोस्
+Send reset link|रिसेट लिङ्क पठाउनुहोस्
+Back to sign in|साइन इनमा फर्कनुहोस्
+Please wait…|कृपया पर्खनुहोस्…
+Password recovery is temporarily unavailable.|पासवर्ड पुनःप्राप्ति हाल उपलब्ध छैन।
+Enter a valid email address.|मान्य इमेल ठेगाना राख्नुहोस्।
+If an active account uses that email, you will receive a password reset link.|सो इमेलमा सक्रिय खाता भएमा पासवर्ड रिसेट लिङ्क पठाइनेछ।
+This reset link is invalid or expired. Request a new link.|रिसेट लिङ्क अमान्य छ वा म्याद सकिएको छ। नयाँ लिङ्क माग्नुहोस्।
+Use a password with 8 to 128 characters.|८ देखि १२८ अक्षरको पासवर्ड राख्नुहोस्।
+Too many attempts. Please try again later.|धेरै प्रयास भए। पछि फेरि प्रयास गर्नुहोस्।
+Could not reset your password. Please try again.|पासवर्ड रिसेट भएन। फेरि प्रयास गर्नुहोस्।
+Password updated. Sign in with your new password.|पासवर्ड परिवर्तन भयो। नयाँ पासवर्डले साइन इन गर्नुहोस्।

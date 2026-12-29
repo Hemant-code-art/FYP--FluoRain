@@ -6,6 +6,9 @@ const userSchema = new Schema({
   fullName: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
   passwordHash: { type: String, required: true, select: false },
+  passwordResetHash: { type: String, select: false },
+  passwordResetExpiresAt: { type: Date, select: false },
+  sessionVersion: { type: Number, default: 0 },
   role: { type: String, enum: ['patient', 'doctor', 'admin'], required: true },
   isActive: { type: Boolean, default: true, index: true },
   verificationStatus: { type: String, enum: ['Pending Review', 'Verified'], default: 'Pending Review' },
@@ -19,6 +22,7 @@ const userSchema = new Schema({
   department: String, location: String, occupation: String, privacySettings: Schema.Types.Mixed,
   lastLogin: Date
 }, { timestamps: true, strict: true });
+userSchema.index({ passwordResetHash: 1 }, { unique: true, sparse: true });
 
 const appointmentSchema = new Schema({
   bookingCode: { type: String, required: true, unique: true },

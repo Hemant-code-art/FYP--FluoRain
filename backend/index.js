@@ -7,6 +7,7 @@ import { connectDatabase } from '../database/connect.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { FIXED_ADMIN } from '../frontend/src/data/mockDatabase.js';
+import { registerPasswordRecovery } from './passwordRecovery.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,6 +58,9 @@ const verifyPassword = (password, storedHash) => {
 const publicUser = (user) => {
   const plain = user?.toObject ? user.toObject() : { ...user };
   delete plain.passwordHash;
+  delete plain.passwordResetHash;
+  delete plain.passwordResetExpiresAt;
+  delete plain.sessionVersion;
   delete plain.__v;
   plain.id = plain._id.toString();
   return plain;
@@ -66,6 +70,7 @@ const createAuthToken = (user) => {
   const payload = Buffer.from(JSON.stringify({
     sub: user._id.toString(),
     role: user.role,
+    version: user.sessionVersion ?? 0,
     exp: Date.now() + (8 * 60 * 60 * 1000)
   })).toString('base64url');
   const signature = createHmac('sha256', AUTH_TOKEN_SECRET).update(payload).digest('base64url');
@@ -93,7 +98,7 @@ const requireAuth = async (req, res, next) => {
   try {
     const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     const user = claims.exp < Date.now() ? null : await User.findById(claims.sub);
-    if (!user || !user.isActive || claims.exp < Date.now()) {
+    if (!user || !user.isActive || claims.exp < Date.now() || (claims.version ?? 0) !== (user.sessionVersion ?? 0)) {
       return res.status(401).json({ error: 'Your sign-in session has expired. Please sign in again.' });
     }
     req.authUser = user;
@@ -121,6 +126,8 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: publicUser(req.authUser) });
 });
+
+registerPasswordRecovery(app, hashPassword);
 
 app.post('/api/auth/register', async (req, res) => {
   const fullName = String(req.body.fullName || '').trim();

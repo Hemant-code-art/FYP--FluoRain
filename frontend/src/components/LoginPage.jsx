@@ -2,6 +2,7 @@ import { useLanguage } from "../context/LanguageContext";
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
+import PasswordRecovery from './PasswordRecovery';
 import { 
   User, 
   Stethoscope, 
@@ -16,7 +17,7 @@ import {
 
 export default function LoginPage() {
   const { t: translate } = useLanguage();
-  const { login, register } = useAuth();
+  const { login, register, logout } = useAuth();
   const { bookingAfterSignIn, resumeBooking, showToast } = useApp();
 
   // Role selection: ONLY 'patient' | 'doctor'
@@ -24,6 +25,9 @@ export default function LoginPage() {
   
   // Auth Mode: 'signin' | 'signup'
   const [isSignUp, setIsSignUp] = useState(false);
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('reset'));
+  const [forgotPassword, setForgotPassword] = useState(false);
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
 
   // Form Fields
   const [email, setEmail] = useState('');
@@ -105,6 +109,25 @@ export default function LoginPage() {
     }
   };
 
+  const backToSignIn = () => {
+    if (resetToken !== null) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      setResetToken(null);
+    }
+    setForgotPassword(false);
+    setIsSignUp(false);
+    setPassword('');
+    setErrorMsg('');
+  };
+
+  if (forgotPassword || resetToken !== null) {
+    return <PasswordRecovery token={resetToken} initialEmail={email} onBack={backToSignIn} onReset={() => {
+      logout();
+      backToSignIn();
+      setPasswordUpdated(true);
+    }} />;
+  }
+
   return (
     <div className="fluo-auth-layout">
       <aside className="fluo-auth-intro">
@@ -126,6 +149,7 @@ export default function LoginPage() {
 
         <div className="auth-panel bg-white rounded-xl border border-sky-200 p-5 sm:p-8 space-y-5">
           <h1 className="sr-only">{isSignUp ? translate("Create an account") : translate("Sign In")}</h1>
+          {passwordUpdated && !isSignUp && <p role="status" className="text-sm text-emerald-800">{translate('Password updated. Sign in with your new password.')}</p>}
           <div className="auth-mode" role="group" aria-label={translate("Account action")}>
             {[['Sign In', false], ['Sign Up', true]].map(([label, registerMode]) => (
               <button key={label} type="button" aria-pressed={isSignUp === registerMode} disabled={loading} onClick={() => {
@@ -279,6 +303,12 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {!isSignUp && (
+              <button type="button" disabled={loading} className="text-sm font-semibold text-sky-700 hover:underline" onClick={() => {
+                setPasswordUpdated(false);
+                setForgotPassword(true);
+              }}>{translate('Forgot password?')}</button>
+            )}
             {/* Submit Button */}
             <button
               type="submit"

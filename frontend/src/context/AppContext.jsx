@@ -20,6 +20,7 @@ export const AppProvider = ({ children }) => {
   const { isAuthenticated, currentUser, authToken } = useAuth();
   // Navigation & Role View state (per-tab via sessionStorage so Doctor and Patient tabs stay independent)
   const [currentView, setCurrentView] = useState(() => {
+    if (new URLSearchParams(window.location.hash.slice(1)).has('reset')) return 'login';
     return sessionStorage.getItem('fluorain_view') || 'landing';
   });
 
