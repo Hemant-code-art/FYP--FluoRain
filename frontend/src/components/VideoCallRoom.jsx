@@ -18,18 +18,14 @@ import {
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
-const RTC_CONFIG = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-};
-
 export default function VideoCallRoom() {
   const { t: translate } = useLanguage();
   const { isVideoRoomOpen, closeVideoRoom, activeCallAppointment, showToast } = useApp();
-  const { currentUser, activeDisplayName } = useAuth();
+  const { currentUser, activeDisplayName, authToken } = useAuth();
 
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isMicOn, setIsMicOn] = useState(true);
-  const [isAudioOnly, setIsAudioOnly] = useState(false);
+  const isAudioOnly = false;
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [notes, setNotes] = useState('');
@@ -44,7 +40,7 @@ export default function VideoCallRoom() {
 
   // Remote Peer (Doctor / Patient in other tab) WebRTC state
   const [remoteConnected, setRemoteConnected] = useState(false);
-  const [remoteInfo, setRemoteInfo] = useState(null); // { displayName, role }
+  const [connectionStatus, setConnectionStatus] = useState('');
   const [remoteMediaState, setRemoteMediaState] = useState({
     isVideoOn: true,
     isMicOn: true,
@@ -57,9 +53,10 @@ export default function VideoCallRoom() {
   const streamRef = useRef(null);
   const remoteStreamRef = useRef(null);
   const shouldStreamRef = useRef(false);
+  const cameraRequestRef = useRef(0);
 
   // Signaling & PeerConnection refs
-  const peerIdRef = useRef(`peer_${Math.random().toString(36).slice(2, 10)}`);
+  const iceServersRef = useRef([]);
   const channelRef = useRef(null);
   const pcRef = useRef(null);
   const remotePeerIdRef = useRef(null);
@@ -91,6 +88,7 @@ export default function VideoCallRoom() {
   }, []);
 
   const stopMediaStream = useCallback(() => {
+    cameraRequestRef.current += 1;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -119,63 +117,28 @@ export default function VideoCallRoom() {
       remoteVideoRef.current.srcObject = null;
     }
     setRemoteConnected(false);
-    setRemoteInfo(null);
     setRemoteStreamVersion(0);
   }, []);
 
   const broadcastSignal = useCallback((payload) => {
-    if (channelRef.current) {
-      try {
-        channelRef.current.postMessage({
-          ...payload,
-          from: peerIdRef.current,
-          role: localRole,
-          displayName: localDisplayName
-        });
-      } catch {
-        // Channel might already be closed
-      }
-    }
-  }, [localDisplayName, localRole]);
+    channelRef.current?.(payload);
+  }, []);
 
   const syncTracksToPeer = useCallback(async (pc) => {
-    if (!pc) return false;
-    const stream = streamRef.current;
-    let addedNewTrack = false;
-
-    if (stream) {
-      const transceivers = pc.getTransceivers();
-      for (const track of stream.getTracks()) {
-        // First look for an existing sender already sending this kind, or an inactive/recvonly transceiver for this kind
-        const matchingTransceiver = transceivers.find(
-          (t) =>
-            (t.sender.track && t.sender.track.kind === track.kind) ||
-            (!t.sender.track && t.receiver.track && t.receiver.track.kind === track.kind)
-        );
-
-        if (matchingTransceiver) {
-          await matchingTransceiver.sender.replaceTrack(track);
-          if (matchingTransceiver.direction !== 'sendrecv') {
-            matchingTransceiver.direction = 'sendrecv';
-            addedNewTrack = true;
-          }
-        } else {
-          pc.addTrack(track, stream);
-          addedNewTrack = true;
-        }
-      }
+    for (const transceiver of pc.getTransceivers()) {
+      const kind = transceiver.receiver.track.kind;
+      const track = streamRef.current?.getTracks().find(item => item.kind === kind) || null;
+      if (transceiver.sender.track !== track) await transceiver.sender.replaceTrack(track);
     }
-    return addedNewTrack;
   }, []);
 
   const createPeerConnection = useCallback((targetPeerId) => {
     if (pcRef.current) {
       pcRef.current.close();
     }
-    pendingCandidatesRef.current = [];
     remotePeerIdRef.current = targetPeerId;
 
-    const pc = new RTCPeerConnection(RTC_CONFIG);
+    const pc = new RTCPeerConnection({ iceServers: iceServersRef.current });
     pcRef.current = pc;
 
     pc.onicecandidate = (event) => {
@@ -189,51 +152,42 @@ export default function VideoCallRoom() {
     };
 
     pc.ontrack = (event) => {
-      const inboundStream = event.streams && event.streams[0];
-      if (inboundStream) {
-        remoteStreamRef.current = inboundStream;
-      } else {
-        if (!remoteStreamRef.current) {
-          remoteStreamRef.current = new MediaStream();
-        }
-        remoteStreamRef.current.addTrack(event.track);
-      }
-      setRemoteStreamVersion((v) => v + 1);
-      setRemoteConnected(true);
+      if (!remoteStreamRef.current) remoteStreamRef.current = new MediaStream();
+      remoteStreamRef.current.addTrack(event.track);
+      setRemoteStreamVersion(version => version + 1);
     };
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {
         setRemoteConnected(true);
+        setConnectionStatus('');
       } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
         setRemoteConnected(false);
+        setConnectionStatus(pc.connectionState === 'failed' ? 'Video connection failed. Leave and rejoin to retry.' : 'Video connection interrupted.');
       }
     };
 
     return pc;
   }, [broadcastSignal]);
 
-  const sendOffer = useCallback(async (targetPeerId, existingPc) => {
+  const sendOffer = useCallback(async (targetPeerId) => {
     if (!targetPeerId || isNegotiatingRef.current) return;
     isNegotiatingRef.current = true;
     try {
-      const pc = existingPc || createPeerConnection(targetPeerId);
+      const pc = createPeerConnection(targetPeerId);
+      pc.addTransceiver('audio', { direction: 'sendrecv' });
+      pc.addTransceiver('video', { direction: 'sendrecv' });
       await syncTracksToPeer(pc);
-
-      const offer = await pc.createOffer({
-        offerToReceiveAudio: true,
-        offerToReceiveVideo: true
-      });
-      await pc.setLocalDescription(offer);
+      await pc.setLocalDescription(await pc.createOffer());
 
       broadcastSignal({
         type: 'offer',
         to: targetPeerId,
-        sdp: pc.localDescription,
+        sdp: pc.localDescription.toJSON(),
         mediaState: mediaStateRef.current
       });
     } catch {
-      // Ignore transient negotiation errors
+      setConnectionStatus('Could not start video. Leave and rejoin to retry.');
     } finally {
       isNegotiatingRef.current = false;
     }
@@ -250,6 +204,7 @@ export default function VideoCallRoom() {
     setCameraStatus('requesting');
     setCameraError('');
     stopMediaStream();
+    const requestId = cameraRequestRef.current;
 
     const targetDeviceId = deviceIdOverride ?? selectedDeviceId;
     const videoConstraints = targetDeviceId
@@ -283,7 +238,7 @@ export default function VideoCallRoom() {
         }
       }
 
-      if (!shouldStreamRef.current) {
+      if (!shouldStreamRef.current || requestId !== cameraRequestRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return false;
       }
@@ -296,22 +251,7 @@ export default function VideoCallRoom() {
       setCameraStatus('active');
       attachStreamToVideo(localVideoRef.current, stream);
 
-      // Push new camera/mic tracks into active peer connection if peer is already connected
-      if (pcRef.current && remotePeerIdRef.current) {
-        const needsRenegotiation = await syncTracksToPeer(pcRef.current);
-        if (needsRenegotiation) {
-          const isInitiator = isDoctor || peerIdRef.current > remotePeerIdRef.current;
-          if (isInitiator) {
-            await sendOffer(remotePeerIdRef.current, pcRef.current);
-          } else {
-            broadcastSignal({
-              type: 'renegotiate-request',
-              to: remotePeerIdRef.current,
-              mediaState: mediaStateRef.current
-            });
-          }
-        }
-      }
+      if (pcRef.current) await syncTracksToPeer(pcRef.current);
 
       // Populate available cameras
       if (navigator.mediaDevices.enumerateDevices) {
@@ -331,7 +271,7 @@ export default function VideoCallRoom() {
 
       return true;
     } catch (err) {
-      if (!shouldStreamRef.current) return false;
+      if (!shouldStreamRef.current || requestId !== cameraRequestRef.current) return false;
       setCameraStatus('error');
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         setCameraError('Camera permission denied. Please allow camera access in your browser address bar.');
@@ -346,10 +286,7 @@ export default function VideoCallRoom() {
     }
   }, [
     attachStreamToVideo,
-    broadcastSignal,
-    isDoctor,
     selectedDeviceId,
-    sendOffer,
     stopMediaStream,
     syncTracksToPeer
   ]);
@@ -357,15 +294,12 @@ export default function VideoCallRoom() {
   // Reset room defaults whenever modal opens for an appointment
   useEffect(() => {
     if (isVideoRoomOpen && activeCallAppointment) {
-      const voiceOnly = activeCallAppointment.mode?.toLowerCase().includes('voice') ?? false;
-      setIsAudioOnly(voiceOnly);
-      setIsVideoOn(!voiceOnly);
+      setIsVideoOn(true);
       setIsMicOn(true);
       setSecondsRemaining(2850);
       setIsSelfViewExpanded(false);
       setRemoteConnected(false);
-      setRemoteInfo(null);
-      setRemoteMediaState({ isVideoOn: !voiceOnly, isMicOn: true, isAudioOnly: voiceOnly });
+      setRemoteMediaState({ isVideoOn: true, isMicOn: true, isAudioOnly: false });
     } else {
       shouldStreamRef.current = false;
       stopMediaStream();
@@ -375,170 +309,113 @@ export default function VideoCallRoom() {
     }
   }, [isVideoRoomOpen, activeCallAppointment, stopMediaStream, closePeerConnection]);
 
-  // Main orchestration: start local camera and connect cross-tab BroadcastChannel + WebRTC signaling
   useEffect(() => {
-    if (!isVideoRoomOpen || !activeCallAppointment) return;
+    if (!isVideoRoomOpen || !activeCallAppointment?.id || !authToken) return;
 
-    let disposed = false;
-    const channelName = `fluorain_video_${roomKey}`;
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(channelName) : null;
-    channelRef.current = channel;
-
-    const handleMessage = async (event) => {
-      if (disposed) return;
-      const msg = event.data;
-      if (!msg || msg.from === peerIdRef.current) return;
-      if (msg.to && msg.to !== peerIdRef.current) return;
-
-      const determineInitiator = (otherPeerId, otherRole) => {
-        if (localRole !== otherRole) {
-          return localRole === 'doctor';
-        }
-        return peerIdRef.current > otherPeerId;
-      };
-
-      if (msg.type === 'join' || msg.type === 'ready') {
-        setRemoteInfo({ displayName: msg.displayName, role: msg.role });
-        setRemoteConnected(true);
-        if (msg.mediaState) {
-          setRemoteMediaState(msg.mediaState);
-        }
-
-        const initiator = determineInitiator(msg.from, msg.role);
-        if (initiator) {
-          // Initiator creates/reuses connection and sends SDP offer
-          await sendOffer(msg.from);
-        } else if (msg.type === 'join') {
-          // Non-initiator replies 'ready' so initiator knows we are present
-          broadcastSignal({
-            type: 'ready',
-            to: msg.from,
-            mediaState: mediaStateRef.current
-          });
-        }
-      } else if (msg.type === 'offer') {
-        setRemoteInfo({ displayName: msg.displayName, role: msg.role });
-        if (msg.mediaState) {
-          setRemoteMediaState(msg.mediaState);
-        }
-
-        try {
-          const pc =
-            pcRef.current && remotePeerIdRef.current === msg.from
-              ? pcRef.current
-              : createPeerConnection(msg.from);
-
-          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          await syncTracksToPeer(pc);
-
-          // Flush queued ICE candidates
-          for (const cand of pendingCandidatesRef.current) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch {
-              // Ignore stale candidates
-            }
-          }
-          pendingCandidatesRef.current = [];
-
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-
-          broadcastSignal({
-            type: 'answer',
-            to: msg.from,
-            sdp: pc.localDescription,
-            mediaState: mediaStateRef.current
-          });
-        } catch {
-          // Ignore offer handling errors on rapid toggles
-        }
-      } else if (msg.type === 'answer') {
-        const pc = pcRef.current;
-        if (!pc) return;
-        if (msg.mediaState) {
-          setRemoteMediaState(msg.mediaState);
-        }
-        try {
-          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          for (const cand of pendingCandidatesRef.current) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch {
-              // Ignore stale candidates
-            }
-          }
-          pendingCandidatesRef.current = [];
-        } catch {
-          // Ignore answer mismatch
-        }
-      } else if (msg.type === 'ice-candidate') {
-        const pc = pcRef.current;
-        if (!pc || !pc.remoteDescription) {
-          pendingCandidatesRef.current.push(msg.candidate);
-        } else {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
-          } catch {
-            // Ignore bad candidate
-          }
-        }
-      } else if (msg.type === 'renegotiate-request') {
-        if (msg.mediaState) {
-          setRemoteMediaState(msg.mediaState);
-        }
-        if (remotePeerIdRef.current === msg.from && pcRef.current) {
-          await sendOffer(msg.from, pcRef.current);
-        }
-      } else if (msg.type === 'media-state') {
-        if (msg.mediaState) {
-          setRemoteMediaState(msg.mediaState);
-        }
-      } else if (msg.type === 'leave') {
-        if (remotePeerIdRef.current === msg.from) {
-          closePeerConnection();
-        }
-      }
-    };
-
-    if (channel) {
-      channel.onmessage = handleMessage;
+    const peerId = globalThis.crypto?.randomUUID?.();
+    if (!peerId || !window.RTCPeerConnection) {
+      setConnectionStatus('Video calls require a supported browser on HTTPS or localhost.');
+      return;
     }
+    const endpoint = '/api/appointments/' + activeCallAppointment.id + '/video';
+    const controller = new AbortController();
+    let disposed = false;
+    let timer;
+    let cursor = 0;
+    let remoteId = null;
+    let outgoing = Promise.resolve();
 
-    const initializeSession = async () => {
-      const voiceOnly = activeCallAppointment.mode?.toLowerCase().includes('voice') ?? false;
-      if (!voiceOnly) {
-        await startCamera();
+    const request = async (action, fields = {}) => {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+        body: JSON.stringify({ action, peerId, ...fields }),
+        signal: action === 'leave' ? undefined : AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+        keepalive: action === 'leave'
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || (['join', 'poll'].includes(action) && !Array.isArray(data.messages))) {
+        throw new Error(data.error || 'Could not reach the video room.');
       }
-      if (!disposed) {
-        broadcastSignal({
-          type: 'join',
-          mediaState: mediaStateRef.current
-        });
+      return data;
+    };
+
+    const publish = payload => {
+      const to = payload.to || remoteId;
+      if (!to || disposed) return;
+      outgoing = outgoing.then(() => {
+        if (!disposed && remoteId === to) return request('signal', { signal: { ...payload, to } });
+      }).catch(() => {
+        if (!disposed) setConnectionStatus('Could not send video updates. Leave and rejoin to retry.');
+      });
+    };
+    channelRef.current = publish;
+
+    const receive = async message => {
+      if (message.mediaState) setRemoteMediaState(message.mediaState);
+      if (message.type === 'offer' || message.type === 'answer') {
+        const pc = pcRef.current || createPeerConnection(remoteId);
+        await pc.setRemoteDescription(message.sdp);
+        for (const candidate of pendingCandidatesRef.current.splice(0)) {
+          await pc.addIceCandidate(candidate);
+        }
+        if (message.type === 'offer') {
+          // Reserve both directions even if camera permission is still pending.
+          for (const transceiver of pc.getTransceivers()) {
+            transceiver.direction = 'sendrecv';
+          }
+          await syncTracksToPeer(pc);
+          await pc.setLocalDescription(await pc.createAnswer());
+          publish({ type: 'answer', sdp: pc.localDescription.toJSON(), mediaState: mediaStateRef.current });
+        }
+      } else if (message.type === 'ice-candidate') {
+        const pc = pcRef.current;
+        if (pc?.remoteDescription) await pc.addIceCandidate(message.candidate);
+        else pendingCandidatesRef.current.push(message.candidate);
       }
     };
 
-    initializeSession();
-
-    const handleBeforeUnload = () => {
-      broadcastSignal({ type: 'leave' });
+    const poll = async (action = 'poll') => {
+      try {
+        const data = await request(action, { cursor });
+        if (disposed) return;
+        if (data.iceServers) iceServersRef.current = data.iceServers;
+        if (remoteId !== data.remoteId) {
+          closePeerConnection();
+          remoteId = data.remoteId;
+          setRemoteMediaState({ isVideoOn: true, isMicOn: true, isAudioOnly: false });
+          setConnectionStatus(remoteId ? 'Connecting video…' : '');
+          if (remoteId && isDoctor) await sendOffer(remoteId);
+        }
+        for (const message of data.messages) {
+          if (disposed) return;
+          cursor = message.sequence;
+          await receive(message);
+        }
+        if (!disposed) timer = setTimeout(poll, 500);
+      } catch (error) {
+        if (!disposed) {
+          closePeerConnection();
+          setConnectionStatus(error.message + ' Leave and rejoin to try again.');
+        }
+      }
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    setConnectionStatus('');
+    startCamera();
+    poll('join');
 
     return () => {
       disposed = true;
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      broadcastSignal({ type: 'leave' });
-      if (channel) {
-        channel.onmessage = null;
-        channel.close();
-      }
+      clearTimeout(timer);
+      controller.abort();
+      request('leave').catch(() => {});
       channelRef.current = null;
       shouldStreamRef.current = false;
       stopMediaStream();
       closePeerConnection();
     };
-  }, [isVideoRoomOpen, activeCallAppointment, roomKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isVideoRoomOpen, activeCallAppointment?.id, authToken]); // Room lifetime is independent of camera changes.
 
   // Handle toggling video on/off or switching audio-only mode while staying in room
   useEffect(() => {
@@ -601,7 +478,6 @@ export default function VideoCallRoom() {
 
   const handleEndCall = () => {
     shouldStreamRef.current = false;
-    broadcastSignal({ type: 'leave' });
     stopMediaStream();
     closePeerConnection();
     closeVideoRoom();
@@ -609,34 +485,14 @@ export default function VideoCallRoom() {
   };
 
   const handleToggleVideo = async () => {
-    if (isAudioOnly) {
-      setIsAudioOnly(false);
-      setIsVideoOn(true);
-      await startCamera();
-      return;
-    }
-
     if (isVideoOn) {
-      shouldStreamRef.current = false;
       setIsVideoOn(false);
-      stopMediaStream();
-      setCameraStatus('idle');
+      streamRef.current?.getVideoTracks().forEach(track => { track.enabled = false; });
     } else {
       setIsVideoOn(true);
-      await startCamera();
-    }
-  };
-
-  const handleToggleAudioOnly = async () => {
-    if (!isAudioOnly) {
-      shouldStreamRef.current = false;
-      setIsAudioOnly(true);
-      stopMediaStream();
-      setCameraStatus('idle');
-    } else {
-      setIsAudioOnly(false);
-      setIsVideoOn(true);
-      await startCamera();
+      const track = streamRef.current?.getVideoTracks()[0];
+      if (track?.readyState === 'live') track.enabled = true;
+      else await startCamera();
     }
   };
 
@@ -651,8 +507,8 @@ export default function VideoCallRoom() {
   };
 
   const remoteName = isDoctor
-    ? (remoteInfo?.displayName || activeCallAppointment.clientName)
-    : (remoteInfo?.displayName || activeCallAppointment.therapistName);
+    ? (activeCallAppointment.clientName || 'Patient')
+    : (activeCallAppointment.therapistName || 'Doctor');
 
   const remoteSubtitle = isDoctor
     ? 'Confidential Patient Session'
@@ -685,7 +541,7 @@ export default function VideoCallRoom() {
               {translate("FluoRain Tele-Consultation ·")}{' '}{remoteName}
             </h3>
             <p className="text-[11px] text-sky-200 flex items-center gap-2">
-              <span>{translate("End-to-End Encrypted Room (")}{roomKey})</span>
+              <span>{translate("Video consultation (")}{roomKey})</span>
               <span className="text-sky-600">•</span>
               <span className="uppercase font-bold text-sky-300">
                 {translate("Logged in as")}{' '}{isDoctor ? 'Doctor' : 'Patient'}
@@ -699,7 +555,7 @@ export default function VideoCallRoom() {
           <div className="hidden md:flex items-center space-x-1.5 bg-sky-950/80 px-3 py-1.5 rounded-full border border-sky-800 text-xs">
             <span className={`w-2 h-2 rounded-full ${remoteConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400 animate-ping'}`}></span>
             <span className="text-sky-100 font-semibold">
-              {remoteConnected ? `${isDoctor ? 'Patient' : 'Doctor'} Connected` : `Waiting for ${isDoctor ? 'Patient' : 'Doctor'}`}
+              {connectionStatus || (remoteConnected ? `${isDoctor ? 'Patient' : 'Doctor'} Connected` : `Waiting for ${isDoctor ? 'Patient' : 'Doctor'}`)}
             </span>
           </div>
 
@@ -994,16 +850,6 @@ export default function VideoCallRoom() {
             <Camera className="w-5 h-5 text-sky-300" />
           </button>
         )}
-
-        {/* Switch to Voice-Only Call */}
-        <button
-          onClick={handleToggleAudioOnly}
-          className={`px-4 py-3 rounded-2xl border text-xs font-bold transition ${
-            isAudioOnly ? 'bg-sky-500 border-sky-400 text-white' : 'bg-sky-950 border-sky-800 text-sky-200 hover:text-white'
-          }`}
-        >
-          {isAudioOnly ? 'Switch to Video Mode' : 'Audio Only Mode'}
-        </button>
 
         {/* End Call Button */}
         <button

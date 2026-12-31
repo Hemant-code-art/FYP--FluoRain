@@ -27,3 +27,24 @@ Set the following values in the backend's local `.env`, then restart the API.
 Reset links expire after 30 minutes. A successful password reset invalidates the user's existing sign-in sessions.
 
 To use Resend instead, leave `GMAIL_SENDER` unset and configure `RESEND_API_KEY` and `PASSWORD_RESET_FROM` with a verified sender.
+
+### Video consultations
+
+Book a confirmed **Video Call** appointment. Open FluoRain in two tabs at
+`http://localhost:5173/`, sign in as the booked patient in one tab and the
+booked doctor in the other, then join the same appointment from both dashboards.
+Allow camera and microphone access. Use headphones or mute one tab's speakers
+when testing on the same computer.
+
+For separate devices, open the same HTTPS deployment on both. The frontend and
+`/api` must reach the same backend instance. A LAN address served over plain
+HTTP does not provide camera access on another device.
+
+The server relays connection messages in memory. WebRTC handles the media.
+Configure a TURN service so calls can connect when the networks block a direct
+connection. Add its connection details to the backend's local `.env` or hosting
+environment and restart the API.
+
+- `VIDEO_TURN_URL` — one or more comma-separated TURN URLs.
+- `VIDEO_TURN_USERNAME` and `VIDEO_TURN_CREDENTIAL` — relay credentials provided to room participants. Use scoped credentials for the demo.
+- `VIDEO_STUN_URL` — optional STUN server override.

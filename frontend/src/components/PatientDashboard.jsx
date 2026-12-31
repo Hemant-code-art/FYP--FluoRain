@@ -314,13 +314,13 @@ export default function PatientDashboard() {
                           </div>
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <button
+                            {apt.status === 'Confirmed' && apt.mode === 'Video Call' && <button
                               onClick={() => openVideoRoom(apt)}
                               className="flex items-center gap-1.5 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl shadow-xs transition"
                             >
                               <Video className="w-3.5 h-3.5" />
                               <span>{translate("Join Video Call Room")}</span>
-                            </button>
+                            </button>}
 
                             <div className="flex items-center space-x-1.5 ml-auto">
                               <button

@@ -285,13 +285,13 @@ export default function ConsultantDashboard() {
                   {/* Action Buttons */}
                   <div className="flex flex-wrap items-center justify-between pt-2 border-t border-sky-100 gap-3 text-xs">
                     <div className="flex items-center space-x-2">
-                      <button
+                      {apt.status === 'Confirmed' && apt.mode === 'Video Call' && <button
                         onClick={() => openVideoRoom(apt)}
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow-xs transition"
                       >
                         <Video className="w-3.5 h-3.5" />
                         <span>{translate("Start Telehealth Session")}</span>
-                      </button>
+                      </button>}
 
                       {apt.status !== 'Completed' && (
                         <button

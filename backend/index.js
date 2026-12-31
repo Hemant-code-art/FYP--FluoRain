@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { FIXED_ADMIN } from '../frontend/src/data/mockDatabase.js';
 import { registerPasswordRecovery } from './passwordRecovery.js';
+import { registerVideoSignaling } from './videoSignaling.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -289,6 +290,8 @@ const publicAppointment = (appointment) => {
   const plain = appointment.toObject ? appointment.toObject() : appointment;
   return { ...plain, id: plain._id.toString(), patientId: plain.patientId.toString() };
 };
+
+registerVideoSignaling(app, requireAuth, Appointment);
 
 app.get('/api/appointments', requireAuth, async (req, res) => {
   try {
